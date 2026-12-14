@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
+import { MIN_TOUCH } from '../a11y/touchTarget';
 import { useTheme } from '../theme';
 
 /**
@@ -38,26 +39,36 @@ export function HeaderTitle({ title, full }: { title: string; full?: string }) {
   );
 
   const hasMore = full !== undefined && full !== title;
+  const actionable = clipped || hasMore;
   const onPress = useCallback(() => {
-    if (!clipped && !hasMore) return;
     Alert.alert(title, hasMore ? full : undefined);
-  }, [clipped, hasMore, title, full]);
+  }, [hasMore, title, full]);
+
+  const text = (
+    <Text
+      numberOfLines={1}
+      onTextLayout={onTextLayout}
+      style={[styles.title, { color: theme.text }]}
+    >
+      {title}
+    </Text>
+  );
+
+  // A title with nothing more to show is a plain heading, not a `Pressable` with an empty
+  // handler. Android marks any `Pressable` as clickable whatever its role, so the screen
+  // reader offered a tap that did nothing, and Play's pre-launch report flagged the title both
+  // as too small a target and under duplicate descriptions.
+  if (!actionable) {
+    return (
+      <View accessible accessibilityRole="header" style={styles.press}>
+        {text}
+      </View>
+    );
+  }
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={styles.press}
-      // Without this the screen reader would announce the title as a button even when
-      // tapping does nothing.
-      accessibilityRole={clipped || hasMore ? 'button' : 'header'}
-    >
-      <Text
-        numberOfLines={1}
-        onTextLayout={onTextLayout}
-        style={[styles.title, { color: theme.text }]}
-      >
-        {title}
-      </Text>
+    <Pressable onPress={onPress} style={styles.press} accessibilityRole="button">
+      {text}
     </Pressable>
   );
 }
@@ -67,6 +78,8 @@ const styles = StyleSheet.create({
   // the header's full height and the text sat against the top edge, visibly higher than the
   // back arrow and the right-hand actions. We don't force a width — the native header already
   // positions the title per platform convention (centred on iOS, left-aligned on Android).
-  press: { justifyContent: 'center' },
+  // The minimum height makes the tappable title a full touch target (the text alone is 23 dp);
+  // the header is taller, and the text stays centred in it.
+  press: { justifyContent: 'center', minHeight: MIN_TOUCH },
   title: { fontSize: 17, fontWeight: '600' },
 });

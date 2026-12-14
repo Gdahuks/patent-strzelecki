@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { MIN_TOUCH } from '../a11y/touchTarget';
 import { useTheme } from '../theme';
 
 /**
@@ -54,6 +55,15 @@ export function HeaderIcon({
 }
 
 const styles = StyleSheet.create({
-  button: { paddingHorizontal: 12, paddingVertical: 4 },
+  // A square of the platform minimum, with the glyph centred. Padding around a 22-pt glyph
+  // gave 46 × 32 dp, which Play's pre-launch report flagged on every screen; `hitSlop` made the
+  // finger target big enough but doesn't count towards the bounds it measures. The header is
+  // taller than the square, so the icon doesn't move.
+  button: {
+    minWidth: MIN_TOUCH,
+    minHeight: MIN_TOUCH,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   pressed: { opacity: 0.6 },
 });

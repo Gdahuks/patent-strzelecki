@@ -767,7 +767,7 @@ export default function ExerciseScreen() {
             flashcards and in the preview there's no timer, and the cancel does nothing. */}
         {question.law && (reviewing || (mode === 'flashcards' ? revealed : picked !== null)) ? (
           <View style={styles.law}>
-            <LawLink law={question.law} onOpen={cancelPendingAdvance} />
+            <LawLink law={question.law} onOpen={cancelPendingAdvance} roomy />
           </View>
         ) : null}
       </ScrollView>
@@ -806,7 +806,6 @@ export default function ExerciseScreen() {
           <Pressable
             disabled={!canGoBack}
             onPress={onBack}
-            hitSlop={8}
             accessibilityRole="button"
             accessibilityLabel="Poprzednie pytanie"
             accessibilityState={{ disabled: !canGoBack }}
@@ -937,7 +936,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  navSide: { minWidth: 108, paddingVertical: 6 },
+  // 14 dp of padding with -8 dp of margin: the row keeps its height and the label its place,
+  // while the bounds reach 49 dp. The extra 8 dp used to be `hitSlop`, which a finger feels
+  // but Play's pre-launch report doesn't (it measured 33 dp). The bar's own 10 dp of vertical
+  // padding holds the overhang, so nothing outside the bar is covered.
+  navSide: { minWidth: 108, paddingVertical: 14, marginVertical: -8 },
   nextButton: { flex: 1, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
   nextLabel: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
   done: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 28, gap: 14 },

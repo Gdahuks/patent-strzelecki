@@ -64,8 +64,8 @@ function release() {
  *
  * Accent colour instead of a button, since this is an informational section — and the
  * "coloured text is tappable" pattern is already carried by the screen's progress-reset
- * entries. `hitSlop` only extends vertically and stays within half the gap to its neighbour,
- * following the app-wide rule.
+ * entries. The extra touch area only extends vertically and stays within half the gap to its
+ * neighbour, following the app-wide rule — see `styles.link`.
  */
 function Link({
   label,
@@ -85,7 +85,6 @@ function Link({
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel ?? label}
-      hitSlop={{ top: 6, bottom: 6 }}
       style={({ pressed }) => [styles.link, pressed && styles.pressed]}
     >
       <Text style={[styles.linkLabel, { color: theme.accent }]}>{label}</Text>
@@ -394,7 +393,6 @@ export default function SettingsScreen() {
           onPress={copyRelease}
           accessibilityRole="button"
           accessibilityLabel={`${RELEASE_LINE}. Dotknij, żeby skopiować`}
-          hitSlop={{ top: 6, bottom: 6 }}
           style={({ pressed }) => [styles.link, pressed && styles.pressed]}
         >
           <Text style={[styles.linkHint, { color: theme.muted }]}>{RELEASE_LINE}</Text>
@@ -417,7 +415,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  danger: { paddingVertical: 12, marginTop: 2 },
+  // 14 + 14 of padding make the row 48 dp tall; the 2 dp the old 12 + 12 + `marginTop: 2` spent
+  // above the row now come back as a negative bottom margin, so every row sits exactly where
+  // it did and only its bounds grew (Play's pre-launch report measured 44 dp).
+  danger: { paddingVertical: 14, marginBottom: -2 },
   dangerStrong: {
     paddingVertical: 13,
     marginTop: 8,
@@ -430,7 +431,10 @@ const styles = StyleSheet.create({
   // the system text size raised they'd be cut off.
   levelOption: { flexBasis: '45%', flexGrow: 1 },
   pressed: { opacity: 0.7 },
-  link: { paddingVertical: 8, gap: 2 },
+  // The extra 6 dp above and below used to be `hitSlop`; as padding cancelled by a negative
+  // margin it is the same area for a finger, the same layout, and bounds Play's pre-launch
+  // report can see (it measured 37 dp for a link and 35 dp for the version line).
+  link: { paddingVertical: 14, marginVertical: -6, gap: 2 },
   linkLabel: { fontSize: 15, fontWeight: '600' },
   linkHint: { fontSize: 13, lineHeight: 18 },
   stars: { fontSize: 34, letterSpacing: 6 },
