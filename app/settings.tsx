@@ -64,20 +64,24 @@ function release() {
  *
  * Accent colour instead of a button, since this is an informational section — and the
  * "coloured text is tappable" pattern is already carried by the screen's progress-reset
- * entries. The extra touch area only extends vertically — see `styles.link`. It reaches across
- * the card's whole 6-dp gap, which is fine only because no neighbour there is tappable: the
- * entries sit between paragraphs, and the version line under the last one grows downwards.
+ * entries. The extra touch area only extends vertically — see `styles.link`. It reaches 7 dp,
+ * past the card's 6-dp gap, which is fine only because the neighbours are paragraphs, not
+ * touch targets. The one tappable neighbour, the version line under „Zgłoś błąd", gets half
+ * the gap on each side (`last`).
  */
 function Link({
   label,
   hint,
   onPress,
   accessibilityLabel,
+  last = false,
 }: {
   label: string;
   hint?: string;
   onPress: () => void;
   accessibilityLabel?: string;
+  /** Followed by the version line, which is tappable too — see `styles.linkLast`. */
+  last?: boolean;
 }) {
   const theme = useTheme();
 
@@ -86,7 +90,7 @@ function Link({
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={accessibilityLabel ?? label}
-      style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+      style={({ pressed }) => [styles.link, last && styles.linkLast, pressed && styles.pressed]}
     >
       <Text style={[styles.linkLabel, { color: theme.accent }]}>{label}</Text>
       {hint ? <Text style={[styles.linkHint, { color: theme.muted }]}>{hint}</Text> : null}
@@ -386,6 +390,7 @@ export default function SettingsScreen() {
           hint={REPORT_ADDRESS}
           accessibilityLabel={`Zgłoś błąd lub uwagę. Otwiera pocztę na adres ${REPORT_ADDRESS}`}
           onPress={report}
+          last
         />
 
         {/* Tapping copies, because this line gets pasted into a report sent by some other
@@ -433,15 +438,17 @@ const styles = StyleSheet.create({
   // the system text size raised they'd be cut off.
   levelOption: { flexBasis: '45%', flexGrow: 1 },
   pressed: { opacity: 0.7 },
-  // The extra 6 dp above and below used to be `hitSlop`; as padding cancelled by a negative
-  // margin it is the same area for a finger, the same layout, and bounds Play's pre-launch
-  // report can see (it measured 37 dp for a link and 35 dp for the version line).
-  link: { paddingVertical: 14, marginVertical: -6, gap: 2 },
+  // The extra area above and below used to be 6 dp of `hitSlop`; as padding cancelled by a
+  // negative margin it keeps the layout and gives bounds Play's pre-launch report can see (it
+  // measured 37 dp for a link; now about 51).
+  link: { paddingVertical: 15, marginVertical: -7, gap: 2 },
+  // Only 3 dp down, half the gap to the version line, which takes the other 3.
+  linkLast: { paddingBottom: 11, marginBottom: -3 },
   // The version line is one line of 18 dp, so it needs more than a link, and it gets it below:
-  // it is the card's last entry, with 16 dp of card padding under it. Upwards it doesn't grow
-  // at all, because the entry above it („Zgłoś błąd") already reaches across the gap. Layout
-  // is the old 8 + 8 of padding.
-  version: { paddingTop: 8, paddingBottom: 24, marginBottom: -16 },
+  // it is the card's last entry, with 16 dp of card padding under it. Upwards it takes 3 dp,
+  // half the gap to „Zgłoś błąd". Layout is the old 8 + 8 of padding; bounds about 53 dp
+  // (Play's pre-launch report measured 35).
+  version: { paddingTop: 11, marginTop: -3, paddingBottom: 24, marginBottom: -16 },
   linkLabel: { fontSize: 15, fontWeight: '600' },
   linkHint: { fontSize: 13, lineHeight: 18 },
   stars: { fontSize: 34, letterSpacing: 6 },

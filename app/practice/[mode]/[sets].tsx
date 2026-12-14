@@ -924,6 +924,10 @@ const styles = StyleSheet.create({
   },
   flashcardAnswer: { borderRadius: 12, padding: 18 },
   flashcardAnswerText: { color: '#ffffff', fontSize: 18, lineHeight: 26, fontWeight: '500' },
+  // Layout only, and it has to stay that way: a view with nothing but a margin is flattened
+  // away, so the legal basis's parent is the list, which holds its 50-dp bounds. Give this
+  // view a background, a border or an id and it becomes the parent, clips the bounds back to
+  // the 18-dp link, and Play's pre-launch report flags it again.
   law: { marginTop: 8 },
   selfAssess: { flexDirection: 'row', gap: 10, padding: 14, borderTopWidth: StyleSheet.hairlineWidth },
   assessButton: { flex: 1, borderRadius: 12, paddingVertical: 15, alignItems: 'center' },
@@ -939,11 +943,11 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  // 14 dp of padding with -8 dp of margin: the row keeps its height and the label its place,
-  // while the bounds reach 49 dp. The extra 8 dp used to be `hitSlop`, which a finger feels
+  // 15 dp of padding with -9 dp of margin: the row keeps its height and the label its place,
+  // while the bounds reach about 51 dp. The extra 8 dp used to be `hitSlop`, which a finger feels
   // but Play's pre-launch report doesn't (it measured 33 dp). The bar's own 10 dp of vertical
   // padding holds the overhang, so nothing outside the bar is covered. Sideways see `hitSlop`.
-  navSide: { minWidth: 108, paddingVertical: 14, marginVertical: -8 },
+  navSide: { minWidth: 108, paddingVertical: 15, marginVertical: -9 },
   nextButton: { flex: 1, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
   nextLabel: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
   done: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 28, gap: 14 },

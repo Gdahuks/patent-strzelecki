@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -485,7 +486,13 @@ const styles = StyleSheet.create({
   // The text colour is overridden at the point of use instead of `theme.onFill`: in dark
   // mode, white on a light fill has too little contrast.
   buttonLabel: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // 8 dp on Android, where `HeaderIcon` is a 48-dp square instead of 46 dp of padding: the
+  // narrower gap gives the two extra dp back, so the index icon moves by 1 dp, not 3.
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Platform.OS === 'android' ? 8 : 12,
+  },
   headerButton: { width: 34, height: 32, alignItems: 'center', justifyContent: 'center' },
   headerGlyph: { fontSize: 17, lineHeight: 32, textAlign: 'center' },
   index: { maxHeight: 380, borderBottomWidth: StyleSheet.hairlineWidth },

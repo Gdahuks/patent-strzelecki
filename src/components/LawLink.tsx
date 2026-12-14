@@ -64,7 +64,7 @@ export function lawAccessibilityAction(
  *   the target then turns out to have nowhere to go.
  * @param roomy for the one place where the link stands alone, under the answer in practice:
  *   no tappable card around it, 20 dp of gap above and only the list's bottom padding below.
- *   There the target grows to a full 48 dp — see `styles.roomy`.
+ *   There the target grows to about 50 dp — see `styles.roomy`.
  */
 export function LawLink({
   law,

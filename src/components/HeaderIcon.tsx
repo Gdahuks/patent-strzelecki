@@ -58,8 +58,9 @@ const styles = StyleSheet.create({
   // On Android a 48-dp square with the glyph centred. Padding around a 22-pt glyph gave
   // 46 × 32 dp, which Play's pre-launch report flagged on every screen; `hitSlop` made the
   // finger target big enough but doesn't count towards the bounds it measures. Vertically the
-  // icon stays put (the toolbar is 56 dp); horizontally it moves by 1 dp, and the title loses
-  // 2 dp per icon. iOS keeps the padding it had — see `MIN_TOUCH_ANDROID`.
+  // icon stays put (the toolbar is 56 dp); horizontally it moves by 1 dp (in a group of two,
+  // the act screen narrows its gap to keep it at that), and the title loses 2 dp per icon. iOS
+  // keeps the padding it had — see `MIN_TOUCH_ANDROID`.
   button: Platform.select({
     android: {
       minWidth: MIN_TOUCH_ANDROID,
