@@ -314,8 +314,14 @@ export default function ActScreen() {
                 label="Spis jednostek"
                 expanded={showIndex}
                 onPress={() => setShowIndex((open) => !open)}
+                neighbour="right"
               />
-              <HeaderIcon name="search" label="Szukaj w akcie" onPress={find.toggle} />
+              <HeaderIcon
+                name="search"
+                label="Szukaj w akcie"
+                onPress={find.toggle}
+                neighbour="left"
+              />
             </View>
           ),
         }}
