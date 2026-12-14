@@ -487,7 +487,8 @@ const styles = StyleSheet.create({
   // mode, white on a light fill has too little contrast.
   buttonLabel: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
   // 8 dp on Android, where `HeaderIcon` is a 48-dp square instead of 46 dp of padding: the
-  // narrower gap gives the two extra dp back, so the index icon moves by 1 dp, not 3.
+  // two icons grow by 4 dp together and the gap gives those 4 dp back, so the group keeps its
+  // width and the index icon moves by 1 dp, not 3.
   headerActions: {
     flexDirection: 'row',
     alignItems: 'center',

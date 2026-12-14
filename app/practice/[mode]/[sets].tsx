@@ -944,9 +944,10 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
   },
   // 15 dp of padding with -9 dp of margin: the row keeps its height and the label its place,
-  // while the bounds reach about 51 dp. The extra 8 dp used to be `hitSlop`, which a finger feels
-  // but Play's pre-launch report doesn't (it measured 33 dp). The bar's own 10 dp of vertical
-  // padding holds the overhang, so nothing outside the bar is covered. Sideways see `hitSlop`.
+  // while the bounds reach about 51 dp. The vertical extra area was 8 dp of `hitSlop` before,
+  // which a finger feels but Play's pre-launch report doesn't (it measured 33 dp). The bar's
+  // own 10 dp of vertical padding holds the overhang, so nothing outside the bar is covered.
+  // Sideways see `hitSlop`.
   navSide: { minWidth: 108, paddingVertical: 15, marginVertical: -9 },
   nextButton: { flex: 1, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
   nextLabel: { color: '#ffffff', fontSize: 16, fontWeight: '600' },

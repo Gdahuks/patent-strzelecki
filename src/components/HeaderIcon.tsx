@@ -43,7 +43,10 @@ export function HeaderIcon({
   return (
     <Pressable
       onPress={onPress}
-      hitSlop={12}
+      // On Android the 48-dp square is the target already; 4 dp more fills the 56-dp toolbar
+      // and is half the 8-dp gap between two icons on the act screen, so neither takes taps
+      // from the other. iOS keeps the 12 dp it always had around its smaller button.
+      hitSlop={Platform.OS === 'android' ? 4 : 12}
       accessibilityRole="button"
       accessibilityLabel={label}
       accessibilityState={expanded === undefined ? undefined : { expanded }}
@@ -58,8 +61,9 @@ const styles = StyleSheet.create({
   // On Android a 48-dp square with the glyph centred. Padding around a 22-pt glyph gave
   // 46 × 32 dp, which Play's pre-launch report flagged on every screen; `hitSlop` made the
   // finger target big enough but doesn't count towards the bounds it measures. Vertically the
-  // icon stays put (the toolbar is 56 dp); horizontally it moves by 1 dp (in a group of two,
-  // the act screen narrows its gap to keep it at that), and the title loses 2 dp per icon. iOS
+  // icon stays put (the toolbar is 56 dp); horizontally it moves by 1 dp, and a lone icon
+  // takes 2 dp from the title (the act screen's pair narrows its gap by 4 dp, so its title
+  // loses nothing and the index icon also moves by just 1 dp). iOS
   // keeps the padding it had — see `MIN_TOUCH_ANDROID`.
   button: Platform.select({
     android: {
