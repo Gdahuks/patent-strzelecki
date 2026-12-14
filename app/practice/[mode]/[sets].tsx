@@ -767,7 +767,7 @@ export default function ExerciseScreen() {
             flashcards and in the preview there's no timer, and the cancel does nothing. */}
         {question.law && (reviewing || (mode === 'flashcards' ? revealed : picked !== null)) ? (
           <View style={styles.law}>
-            <LawLink law={question.law} onOpen={cancelPendingAdvance} />
+            <LawLink law={question.law} onOpen={cancelPendingAdvance} roomy />
           </View>
         ) : null}
       </ScrollView>
@@ -806,7 +806,9 @@ export default function ExerciseScreen() {
           <Pressable
             disabled={!canGoBack}
             onPress={onBack}
-            hitSlop={8}
+            // Sideways the extra area stays `hitSlop`: padding there would move the label.
+            // 6 dp on the right is half the 12-dp gap to „Dalej".
+            hitSlop={{ left: 8, right: 6 }}
             accessibilityRole="button"
             accessibilityLabel="Poprzednie pytanie"
             accessibilityState={{ disabled: !canGoBack }}
@@ -922,6 +924,10 @@ const styles = StyleSheet.create({
   },
   flashcardAnswer: { borderRadius: 12, padding: 18 },
   flashcardAnswerText: { color: '#ffffff', fontSize: 18, lineHeight: 26, fontWeight: '500' },
+  // Layout only, and it has to stay that way: a view with nothing but a margin is flattened
+  // away, so the legal basis's parent is the list, which holds its 50-dp bounds. Give this
+  // view a background, a border or an id and it becomes the parent, clips the bounds back to
+  // the 18-dp link, and Play's pre-launch report flags it again.
   law: { marginTop: 8 },
   selfAssess: { flexDirection: 'row', gap: 10, padding: 14, borderTopWidth: StyleSheet.hairlineWidth },
   assessButton: { flex: 1, borderRadius: 12, paddingVertical: 15, alignItems: 'center' },
@@ -937,7 +943,12 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  navSide: { minWidth: 108, paddingVertical: 6 },
+  // 15 dp of padding with -9 dp of margin: the row keeps its height and the label its place,
+  // while the bounds reach about 51 dp. The vertical extra area was 8 dp of `hitSlop` before,
+  // which a finger feels but Play's pre-launch report doesn't (it measured 33 dp). The bar's
+  // own 10 dp of vertical padding holds the overhang, so nothing outside the bar is covered.
+  // Sideways see `hitSlop`.
+  navSide: { minWidth: 108, paddingVertical: 15, marginVertical: -9 },
   nextButton: { flex: 1, borderRadius: 12, paddingVertical: 13, alignItems: 'center' },
   nextLabel: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
   done: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', padding: 28, gap: 14 },

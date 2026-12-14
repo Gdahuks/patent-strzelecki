@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
   Modal,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -313,8 +314,14 @@ export default function ActScreen() {
                 label="Spis jednostek"
                 expanded={showIndex}
                 onPress={() => setShowIndex((open) => !open)}
+                neighbour="right"
               />
-              <HeaderIcon name="search" label="Szukaj w akcie" onPress={find.toggle} />
+              <HeaderIcon
+                name="search"
+                label="Szukaj w akcie"
+                onPress={find.toggle}
+                neighbour="left"
+              />
             </View>
           ),
         }}
@@ -485,7 +492,14 @@ const styles = StyleSheet.create({
   // The text colour is overridden at the point of use instead of `theme.onFill`: in dark
   // mode, white on a light fill has too little contrast.
   buttonLabel: { color: '#ffffff', fontSize: 16, fontWeight: '600' },
-  headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  // 8 dp on Android, where `HeaderIcon` is a 48-dp square instead of 46 dp of padding: the
+  // two icons grow by 4 dp together and the gap gives those 4 dp back, so the group keeps its
+  // width and the index icon moves by 1 dp, not 3.
+  headerActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Platform.OS === 'android' ? 8 : 12,
+  },
   headerButton: { width: 34, height: 32, alignItems: 'center', justifyContent: 'center' },
   headerGlyph: { fontSize: 17, lineHeight: 32, textAlign: 'center' },
   index: { maxHeight: 380, borderBottomWidth: StyleSheet.hairlineWidth },

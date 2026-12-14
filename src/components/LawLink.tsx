@@ -62,8 +62,19 @@ export function lawAccessibilityAction(
  *   cancel the advance scheduled after a correct answer, so the link can actually be tapped
  *   in that window and the same question is still there on the way back. It runs even if
  *   the target then turns out to have nowhere to go.
+ * @param roomy for the one place where the link stands alone, under the answer in practice:
+ *   no tappable card around it, 20 dp of gap above and only the list's bottom padding below.
+ *   There the target grows to about 50 dp — see `styles.roomy`.
  */
-export function LawLink({ law, onOpen }: { law: string; onOpen?: () => void }) {
+export function LawLink({
+  law,
+  onOpen,
+  roomy = false,
+}: {
+  law: string;
+  onOpen?: () => void;
+  roomy?: boolean;
+}) {
   const theme = useTheme();
   const router = useRouter();
 
@@ -93,8 +104,9 @@ export function LawLink({ law, onOpen }: { law: string; onOpen?: () => void }) {
       // The legal basis sits **inside** tappable cards (a search result, a row in question
       // review), and a nested `Pressable` wins over its parent — every extra pixel added here
       // is a tap stolen from the card, i.e. going to the act instead of where the card leads. The
-      // guideline loses to correctness here, and that's a deliberate choice.
-      hitSlop={6}
+      // guideline loses to correctness here, and that's a deliberate choice. The one exception
+      // is `roomy`, where there is no card around the link.
+      hitSlop={roomy ? { left: 6, right: 6 } : 6}
       accessibilityRole="link"
       // „w przeglądarce" got dropped from here: an item with several documents opens
       // **inside the app**, a card with their list (`needsSourceList`), so the announcement
@@ -105,7 +117,7 @@ export function LawLink({ law, onOpen }: { law: string; onOpen?: () => void }) {
           ? `Podstawa prawna: ${law}. Otwiera akt.`
           : `Podstawa prawna: ${law}. Otwiera źródło${name ? `: ${name}` : ''}.`
       }
-      style={({ pressed }) => [pressed && styles.pressed]}
+      style={({ pressed }) => [roomy && styles.roomy, pressed && styles.pressed]}
     >
       <Text style={[styles.link, { color: target.readable ? theme.accent : theme.muted }]}>
         {law}
@@ -122,4 +134,11 @@ const styles = StyleSheet.create({
   plain: { fontSize: 13, fontStyle: 'italic' },
   link: { fontSize: 13, fontWeight: '600' },
   pressed: { opacity: 0.6 },
+  // 18 dp of text plus 10 above and 22 below makes 50 dp, and the equal negative margins keep
+  // the text where it was. Upwards it takes exactly half of the 20-dp gap to the answer, the
+  // app-wide limit; downwards there is nothing but the list's 28-dp bottom padding. Sideways it
+  // keeps a `hitSlop`, since padding there would move the text. With
+  // `hitSlop` alone the finger target was 30 dp — the one link in the app that was genuinely
+  // hard to hit, and Play's pre-launch report measured it at 18.
+  roomy: { paddingTop: 10, paddingBottom: 22, marginTop: -10, marginBottom: -22 },
 });
