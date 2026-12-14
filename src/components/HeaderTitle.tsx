@@ -1,7 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { MIN_TOUCH } from '../a11y/touchTarget';
+import { MIN_TOUCH_ANDROID } from '../a11y/touchTarget';
 import { useTheme } from '../theme';
 
 /**
@@ -78,8 +78,12 @@ const styles = StyleSheet.create({
   // the header's full height and the text sat against the top edge, visibly higher than the
   // back arrow and the right-hand actions. We don't force a width — the native header already
   // positions the title per platform convention (centred on iOS, left-aligned on Android).
-  // The minimum height makes the tappable title a full touch target (the text alone is 23 dp);
-  // the header is taller, and the text stays centred in it.
-  press: { justifyContent: 'center', minHeight: MIN_TOUCH },
+  // On Android the minimum height makes the tappable title a full touch target (the text alone
+  // is 23 dp); the toolbar is taller, and the text stays centred in it. iOS is left as it was —
+  // see `MIN_TOUCH_ANDROID`.
+  press: {
+    justifyContent: 'center',
+    minHeight: Platform.OS === 'android' ? MIN_TOUCH_ANDROID : undefined,
+  },
   title: { fontSize: 17, fontWeight: '600' },
 });

@@ -64,8 +64,9 @@ function release() {
  *
  * Accent colour instead of a button, since this is an informational section — and the
  * "coloured text is tappable" pattern is already carried by the screen's progress-reset
- * entries. The extra touch area only extends vertically and stays within half the gap to its
- * neighbour, following the app-wide rule — see `styles.link`.
+ * entries. The extra touch area only extends vertically — see `styles.link`. It reaches across
+ * the card's whole 6-dp gap, which is fine only because no neighbour there is tappable: the
+ * entries sit between paragraphs, and the version line under the last one grows downwards.
  */
 function Link({
   label,
@@ -393,7 +394,7 @@ export default function SettingsScreen() {
           onPress={copyRelease}
           accessibilityRole="button"
           accessibilityLabel={`${RELEASE_LINE}. Dotknij, żeby skopiować`}
-          style={({ pressed }) => [styles.link, pressed && styles.pressed]}
+          style={({ pressed }) => [styles.version, pressed && styles.pressed]}
         >
           <Text style={[styles.linkHint, { color: theme.muted }]}>{RELEASE_LINE}</Text>
         </Pressable>
@@ -415,10 +416,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  // 14 + 14 of padding make the row 48 dp tall; the 2 dp the old 12 + 12 + `marginTop: 2` spent
-  // above the row now come back as a negative bottom margin, so every row sits exactly where
-  // it did and only its bounds grew (Play's pre-launch report measured 44 dp).
-  danger: { paddingVertical: 14, marginBottom: -2 },
+  // 15 + 15 of padding make the row about 50 dp tall (Play's pre-launch report measured 44);
+  // the margins give back what the padding added, so the text sits 14 dp from where the row
+  // starts, as with the old 12 + `marginTop: 2`, and the next row starts where it did. Each row
+  // reaches 1 dp up and 3 dp down, together 4 of the card's 6-dp gap: neighbours don't overlap.
+  danger: { paddingVertical: 15, marginTop: -1, marginBottom: -3 },
   dangerStrong: {
     paddingVertical: 13,
     marginTop: 8,
@@ -435,6 +437,11 @@ const styles = StyleSheet.create({
   // margin it is the same area for a finger, the same layout, and bounds Play's pre-launch
   // report can see (it measured 37 dp for a link and 35 dp for the version line).
   link: { paddingVertical: 14, marginVertical: -6, gap: 2 },
+  // The version line is one line of 18 dp, so it needs more than a link, and it gets it below:
+  // it is the card's last entry, with 16 dp of card padding under it. Upwards it doesn't grow
+  // at all, because the entry above it („Zgłoś błąd") already reaches across the gap. Layout
+  // is the old 8 + 8 of padding.
+  version: { paddingTop: 8, paddingBottom: 24, marginBottom: -16 },
   linkLabel: { fontSize: 15, fontWeight: '600' },
   linkHint: { fontSize: 13, lineHeight: 18 },
   stars: { fontSize: 34, letterSpacing: 6 },

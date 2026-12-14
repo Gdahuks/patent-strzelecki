@@ -104,8 +104,9 @@ export function LawLink({
       // The legal basis sits **inside** tappable cards (a search result, a row in question
       // review), and a nested `Pressable` wins over its parent — every extra pixel added here
       // is a tap stolen from the card, i.e. going to the act instead of where the card leads. The
-      // guideline loses to correctness here, and that's a deliberate choice.
-      hitSlop={roomy ? undefined : 6}
+      // guideline loses to correctness here, and that's a deliberate choice. The one exception
+      // is `roomy`, where there is no card around the link.
+      hitSlop={roomy ? { left: 6, right: 6 } : 6}
       accessibilityRole="link"
       // „w przeglądarce" got dropped from here: an item with several documents opens
       // **inside the app**, a card with their list (`needsSourceList`), so the announcement
@@ -133,10 +134,11 @@ const styles = StyleSheet.create({
   plain: { fontSize: 13, fontStyle: 'italic' },
   link: { fontSize: 13, fontWeight: '600' },
   pressed: { opacity: 0.6 },
-  // 18 dp of text plus 10 above and 20 below makes 48 dp, and the equal negative margins keep
+  // 18 dp of text plus 10 above and 22 below makes 50 dp, and the equal negative margins keep
   // the text where it was. Upwards it takes exactly half of the 20-dp gap to the answer, the
-  // app-wide limit; downwards there is nothing but the list's 28-dp bottom padding. With
+  // app-wide limit; downwards there is nothing but the list's 28-dp bottom padding. Sideways it
+  // keeps a `hitSlop`, since padding there would move the text. With
   // `hitSlop` alone the finger target was 30 dp — the one link in the app that was genuinely
   // hard to hit, and Play's pre-launch report measured it at 18.
-  roomy: { paddingTop: 10, paddingBottom: 20, marginTop: -10, marginBottom: -20 },
+  roomy: { paddingTop: 10, paddingBottom: 22, marginTop: -10, marginBottom: -22 },
 });
