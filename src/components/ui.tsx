@@ -218,6 +218,16 @@ const styles = StyleSheet.create({
     padding: 3,
     gap: 3,
   },
-  switchOption: { flex: 1, borderRadius: 9, paddingVertical: 9, alignItems: 'center' },
+  // 48 dp tall, the Android minimum (Play's pre-launch report measured 38). It is the main
+  // control of two tabs, so unlike the header it grows on iOS too: the same switch should not
+  // look different on the two platforms.
+  switchOption: {
+    flex: 1,
+    borderRadius: 9,
+    minHeight: 48,
+    paddingVertical: 9,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   switchLabel: { fontSize: 15, fontWeight: '600' },
 });
