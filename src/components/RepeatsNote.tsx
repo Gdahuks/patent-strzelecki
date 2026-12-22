@@ -76,6 +76,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     minHeight: 48,
+    // At a large font the label wraps, and without this its second line met the card's edge.
+    paddingVertical: 12,
     marginBottom: -12,
   },
   label: { fontSize: 14, fontWeight: '600', flexShrink: 1 },
