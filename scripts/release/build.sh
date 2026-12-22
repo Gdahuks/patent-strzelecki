@@ -17,6 +17,7 @@ source "$(dirname "$0")/lib.sh"
 CONTENT_SUITES=(
   src/content/versions.package.test.ts
   src/content/acts.package.test.ts
+  src/content/lawExcerptAudit.package.test.ts
   src/content/assets.package.test.ts
   src/content/actSearch.test.ts
 )

@@ -321,6 +321,20 @@ flashcards, once the card is flipped; in the read-only preview, immediately, bec
 has already happened there. In the exam, it appears only in the summary. Don't "fix" this into
 being permanently visible.
 
+**The provision under an answer is shown only where it has been read against that answer.**
+In practice, `components/LawExcerpt.tsx` puts the cited provision under the legal-basis link: the
+sentence that opens the list, „[…]", the cited point, and the sentence that closes it. Building
+it (`content/lawExcerpt.ts`) is the easy half. No rule can tell whether a correctly built excerpt
+actually supports the answer — the course cites whole articles, wrong paragraphs, and points that
+only refer elsewhere — so `lawExcerptAudit.json` holds a verdict per question id, tied to a
+fingerprint of the question, its answers and the excerpt. A changed question or provision loses
+its excerpt by itself; that is the intended failure, so don't loosen the check. After a content
+refresh run `make check` **before tagging**: `lawExcerptAudit.package.test.ts` lists the excerpts
+without a current verdict, and `make release` would stop on the same test only after the tag. A
+verdict is `approved` only when the answer follows from the text visible without unfolding;
+`focus` narrows an excerpt to the one point that holds the answer when the course cites its
+parent. The file carries opaque ids and hashes, never course text.
+
 **Previewing an earlier question remembers the pick and the answer order** (the `picks` and
 `orders` maps on the practice screen, kept in memory only — nothing is written to the database,
 since the preview only ever looks at the current session).

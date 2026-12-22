@@ -13,6 +13,7 @@ import {
 import { announce } from '../../../src/a11y/announce';
 import { useScreenReader } from '../../../src/a11y/useScreenReader';
 import { HeaderIcon } from '../../../src/components/HeaderIcon';
+import { LawExcerpt } from '../../../src/components/LawExcerpt';
 import { LawLink } from '../../../src/components/LawLink';
 import { positionLabel } from '../../../src/content/answers';
 import { useBottomInset } from '../../../src/components/safeArea';
@@ -321,6 +322,13 @@ export default function ExerciseScreen() {
   const shownId = reviewing ? (history[reviewIndex] ?? null) : currentId;
   const shownPick = shownId ? (picks.get(shownId) ?? null) : null;
   const question = shownId ? (views.get(shownId) ?? content.question(shownId)) : undefined;
+
+  // The provision under the answer makes scrolling down an everyday thing, and the list keeps
+  // its position across questions — the next one would open with its text above the screen.
+  const scroll = useRef<ScrollView>(null);
+  useEffect(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, [shownId, reviewing]);
 
   // In the preview we replay the order from when the question was asked, so the letters
   // match what was actually on screen. Alphabetical sorting is a fallback for questions from
@@ -650,7 +658,7 @@ export default function ExerciseScreen() {
     <View style={[styles.screen, { backgroundColor: theme.bg }]}>
       {header}
 
-      <ScrollView contentContainerStyle={styles.body}>
+      <ScrollView ref={scroll} contentContainerStyle={styles.body}>
         <Text style={[styles.question, { color: theme.text }]}>{question.question}</Text>
 
         {mode === 'test' || reviewing
@@ -769,6 +777,12 @@ export default function ExerciseScreen() {
           <View style={styles.law}>
             <LawLink law={question.law} onOpen={cancelPendingAdvance} roomy />
           </View>
+        ) : null}
+
+        {/* Not after a correct answer that moves on by itself: a provision that appears and
+            vanishes within 550 ms can't be read, only noticed. */}
+        {reviewing || (mode === 'flashcards' ? revealed : showNext) ? (
+          <LawExcerpt key={question.id} question={question} />
         ) : null}
       </ScrollView>
 
