@@ -63,7 +63,8 @@ export function lawAccessibilityAction(
  *   in that window and the same question is still there on the way back. It runs even if
  *   the target then turns out to have nowhere to go.
  * @param roomy for the one place where the link stands alone, under the answer in practice:
- *   no tappable card around it, 20 dp of gap above and only the list's bottom padding below.
+ *   no tappable card around it, 20 dp of gap above, and below either the list's bottom padding
+ *   or the provision's text (`LawExcerpt`), which keeps 22 dp clear for the target.
  *   There the target grows to about 50 dp — see `styles.roomy`.
  */
 export function LawLink({
@@ -136,7 +137,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.6 },
   // 18 dp of text plus 10 above and 22 below makes 50 dp, and the equal negative margins keep
   // the text where it was. Upwards it takes exactly half of the 20-dp gap to the answer, the
-  // app-wide limit; downwards there is nothing but the list's 28-dp bottom padding. Sideways it
+  // app-wide limit; downwards there is the list's 28-dp bottom padding, or the provision's text
+  // starting exactly 22 dp lower (`LawExcerpt`) — don't grow one without the other. Sideways it
   // keeps a `hitSlop`, since padding there would move the text. With
   // `hitSlop` alone the finger target was 30 dp — the one link in the app that was genuinely
   // hard to hit, and Play's pre-launch report measured it at 18.
