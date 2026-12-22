@@ -20,7 +20,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
  *
  * **Tab screens must not use this.** React Navigation's tab bar already applies the inset to
  * itself, so a second one leaves an empty strip above the tabs. Only screens with no tab bar
- * under them need it — everything under `app/` except the `(tabs)` group.
+ * under them need it — everything under `app/` except the `(tabs)` group. `BottomSheet` is the
+ * exception that may open from a tab: its `Modal` covers the tab bar.
  *
  * For scrolling content, add the inset to `contentContainerStyle`: the content may be drawn
  * under a translucent bar, but its end has to be reachable. For a pinned footer, add it to

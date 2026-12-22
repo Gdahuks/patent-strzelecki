@@ -16,8 +16,8 @@ const EXAMPLE_AREA = 'zg-regulaminy';
  * A question mark that explains why the same questions keep coming back in the mock exam.
  *
  * The paper follows the real exam's areas, and some areas are small, so repeats are part of
- * the design — but they look like a bug, and a competing app collected one-star reviews for
- * them. Behind a tap, because whoever isn't puzzled doesn't need the paragraph.
+ * the design — but they look like a bug. Behind a tap, because whoever isn't puzzled doesn't
+ * need the paragraph.
  */
 export function RepeatsNote({ profile }: { profile: ExamProfile }) {
   const theme = useTheme();
@@ -35,8 +35,11 @@ export function RepeatsNote({ profile }: { profile: ExamProfile }) {
       + ` Z regulaminów mamy na przykład ${size} ${plural(size, 'pytanie', 'pytania', 'pytań')},`
       + ` a w każdym egzaminie ${plural(drawn, 'jest', 'są', 'jest')} ${drawn} z nich, więc szybko`
       + ' trafiasz na znajome.',
-    'Prawdziwy egzamin ma ten sam podział. Gdyby wziąć dziesięć takich egzaminów, część pytań'
-      + ' pewnie też by się powtórzyła. Dlatego przy losowaniu nie pomijamy pytań, które już były.',
+    // „Z tych samych działów", not „ten sam podział": how a real committee splits the opening
+    // four between the Act and the safety rules is not known (`PATENT_PROFILE`).
+    'Na prawdziwym egzaminie pytania są z tych samych działów. Gdyby wziąć dziesięć takich'
+      + ' egzaminów, część pytań pewnie też by się powtórzyła. Dlatego przy losowaniu nie'
+      + ' pomijamy pytań, które już były.',
     'Te, które często widzisz, opanuj najlepiej, bo mają największą szansę się trafić.',
     'Egzamin próbny jest po to, żeby sprawdzić, jak poszłoby Ci na prawdziwym. Jeśli chcesz'
       + ' przerobić wszystkie pytania, lepsze będą fiszki albo test ABC w zakładce Ćwiczenia.',
