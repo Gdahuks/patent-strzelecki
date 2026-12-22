@@ -100,9 +100,10 @@ export default function ExamAttemptScreen() {
             profile,
           )
         : fullBands;
-      // Not for the exam from mistakes: bringing questions back is what that one is for.
+      // Not for the exam from mistakes: bringing questions back is what that one is for. Without
+      // the history the paper is still a good one, so a failed read doesn't stop the exam.
       const since = profile.restsQuestions && !fromWeak
-        ? await questionsSince(profile.id)
+        ? await questionsSince(profile.id).catch(() => undefined)
         : undefined;
       if (cancelled) return;
 

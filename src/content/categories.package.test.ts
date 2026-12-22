@@ -200,6 +200,8 @@ describe.skipIf(!PRESENT)('subject areas on the real bundle', () => {
       inAreas.length,
       'suma zagadnień musi się równać puli — inaczej zagadnienia nie są rozłączne',
     );
+    // The WPA card says these are all of the police list and nothing else; a changed count means
+    // comparing the set with that list again, not just a new number here.
     assert.equal(wpa.size, 200, `zestaw wpa: ${wpa.size} — ${advice}`);
   });
 

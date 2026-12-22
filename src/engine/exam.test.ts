@@ -835,6 +835,24 @@ describe('resting recently asked questions', () => {
     assert.ok(shown / 20 > 155, `${shown / 20} questions shown`);
   });
 
+  it('gives a question its full chance back after ten attempts, a quarter after five', () => {
+    // Half of the pool was last asked `age` attempts ago, the other half never.
+    const shareOfOld = (age: number) => {
+      const since = new Map(single(200)[0][0].slice(0, 100).map((q) => [q.id, age]));
+      const random = seeded(age);
+      let old = 0;
+      for (let i = 0; i < 400; i += 1) {
+        old += drawExam(single(200), WPA_PROFILE, random, since)
+          .filter((entry) => since.has(entry.question.id)).length;
+      }
+      return old / (400 * 20);
+    };
+
+    const [half, full] = [shareOfOld(5), shareOfOld(10)];
+    assert.ok(half > 0.17 && half < 0.27, `after five: ${half}`);
+    assert.ok(full > 0.46 && full < 0.54, `after ten: ${full}`);
+  });
+
   it('composes a full paper when every question was on the last one', () => {
     const everything = [single(20)[0][0].map((q) => ({ questionId: q.id }))];
     const exam = drawExam(single(20), WPA_PROFILE, seeded(3), attemptsSince(everything));

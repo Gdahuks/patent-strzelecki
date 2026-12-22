@@ -211,9 +211,10 @@ export default function EgzaminScreen() {
         {standings.repeats && profile.id === PATENT_PROFILE.id ? (
           <RepeatsNote profile={profile} />
         ) : profile.id === WPA_PROFILE.id ? (
-          // Checked question by question, answers included, against the list on the Gdańsk
-          // police BIP page (22 December 2026): the same 200, none missing and none added.
-          // `categories.package.test` holds the count.
+          // Compared question by question, all three options included, with the list on the
+          // Gdańsk police BIP page (22 December 2026): the same 200, none missing, none added.
+          // `categories.package.test` holds only the count, so the sentence has to be checked
+          // against the list again when the course changes these questions.
           <Muted>
             Pytania pochodzą z listy {pool.length} pytań, którą Policja opublikowała na ten
             egzamin. Są tu wszystkie i nie ma żadnych dodatkowych.
