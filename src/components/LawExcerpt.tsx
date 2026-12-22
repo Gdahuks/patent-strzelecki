@@ -98,10 +98,10 @@ const styles = StyleSheet.create({
   // The link above keeps a 50-dp target by overhanging 22 dp below its text (`LawLink`,
   // `roomy`). The list's own gap is 12, so 10 more leaves the two side by side.
   wrapper: { marginTop: 10 },
-  // In a card the gap is 6. The link above reaches 6 dp down and the lesson link below 12 up
-  // from its text, which already stands 4 lower: 2 more on each side keeps both off the text
-  // and off the unfold button.
-  wrapperCompact: { marginVertical: 2 },
+  // In a card the gap is 6. The link above reaches 6 dp down, the lesson link below 12 up — and
+  // a `Pressable` later in the tree wins where two overlap, so without the 6 at the bottom the
+  // lower edge of the unfold button opened the lesson.
+  wrapperCompact: { marginTop: 2, marginBottom: 6 },
   block: { borderLeftWidth: 3, paddingLeft: 12, paddingVertical: 2, gap: 4 },
   line: { flexDirection: 'row', gap: 6 },
   text: { fontSize: 15, lineHeight: 22 },
