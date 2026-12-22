@@ -20,6 +20,7 @@ import {
   type AreaTally,
   type ExamProfileId,
   areaProgress,
+  hasRepeats,
   latestMisses,
   latestVerdicts,
 } from '../engine/exam';
@@ -539,6 +540,14 @@ export async function rewriteAttemptAnswers(
   return updates.length;
 }
 
+/** What one exam's whole history says about it, read in one go. */
+export interface ExamStandings {
+  attempts: number;
+  areas: Map<string, AreaTally>;
+  /** Whether some question has come up in more than one attempt — see `hasRepeats`. */
+  repeats: boolean;
+}
+
 /**
  * Per-area standing for one exam, plus how many attempts it rests on.
  *
@@ -549,7 +558,7 @@ export async function rewriteAttemptAnswers(
  */
 export async function areaStandings(
   profile: ExamProfileId,
-): Promise<{ attempts: number; areas: Map<string, AreaTally> }> {
+): Promise<ExamStandings> {
   const database = await db();
   const rows = await database.getAllAsync<{ answers: string }>(
     'SELECT answers FROM exam_attempts WHERE profile = ? ORDER BY finished_at DESC',
@@ -561,6 +570,7 @@ export async function areaStandings(
   return {
     attempts: parsed.length,
     areas: areaProgress(parsed, (questionId) => content.areaOf(questionId)),
+    repeats: hasRepeats(parsed),
   };
 }
 

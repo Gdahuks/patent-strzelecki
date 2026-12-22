@@ -3,9 +3,11 @@ import { useCallback, useMemo, useState } from 'react';
 import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { AreaStandings } from '../../src/components/AreaStandings';
+import { RepeatsNote } from '../../src/components/RepeatsNote';
 import { Button, Card, ModeSwitch, Muted } from '../../src/components/ui';
 import { profileAvailable, profileMisses, profileQuestions } from '../../src/content/examPool';
 import {
+  type ExamStandings,
   type StoredAttempt,
   areaStandings,
   clearAttempts,
@@ -15,7 +17,6 @@ import {
 } from '../../src/db/database';
 import {
   EXAM_PROFILES,
-  type AreaTally,
   type ExamProfileId,
   PATENT_PROFILE,
   examProfile,
@@ -41,6 +42,8 @@ function formatDate(timestamp: number): string {
  * failure — and on today's bundle both are here.
  */
 const AVAILABLE = EXAM_PROFILES.filter(profileAvailable);
+
+const NO_STANDINGS: ExamStandings = { attempts: 0, areas: new Map(), repeats: false };
 
 export default function EgzaminScreen() {
   const theme = useTheme();
@@ -74,11 +77,8 @@ export default function EgzaminScreen() {
    */
   const [missedCount, setMissedCount] = useState(0);
 
-  /** Per-area standing, and how many attempts it rests on. */
-  const [standings, setStandings] = useState<{ attempts: number; areas: Map<string, AreaTally> }>({
-    attempts: 0,
-    areas: new Map(),
-  });
+  /** Per-area standing, how many attempts it rests on, and whether a question has come back. */
+  const [standings, setStandings] = useState<ExamStandings>(NO_STANDINGS);
 
   const pool = useMemo(() => profileQuestions(profile), [profile]);
 
@@ -121,7 +121,7 @@ export default function EgzaminScreen() {
     setProfileId(id);
     setAttempts(null);
     setMissedCount(0);
-    setStandings({ attempts: 0, areas: new Map() });
+    setStandings(NO_STANDINGS);
   }, []);
 
   const onDelete = useCallback(
@@ -204,9 +204,16 @@ export default function EgzaminScreen() {
             rozporządzenia o egzaminie. Pytań krytycznych nie ma — liczy się sam wynik.
           </Muted>
         )}
-        <Muted>
-          Kolejność pytań i odpowiedzi jest losowana, żeby nie dało się wkuwać pozycji.
-        </Muted>
+        {/* Only once a question has actually come back: before that the row would raise a
+            worry the reader doesn't have. Licence exam only — its small areas are what makes
+            some questions return far more often than others; the WPA list is one flat pool. */}
+        {standings.repeats && profile.id === PATENT_PROFILE.id ? (
+          <RepeatsNote profile={profile} />
+        ) : (
+          <Muted>
+            Kolejność pytań i odpowiedzi jest losowana, żeby nie dało się wkuwać pozycji.
+          </Muted>
+        )}
       </Card>
 
       <AreaStandings
