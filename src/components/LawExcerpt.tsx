@@ -67,12 +67,18 @@ export function LawExcerpt({ question }: { question: Question }) {
   );
 }
 
-/** „[…]" read aloud is noise or silence, depending on the reader; the word is neither. */
+/**
+ * The excerpt as one spoken label. „[…]" read aloud is noise or silence, depending on the
+ * reader, and the weight that sets the cited point apart is not read at all — both need words.
+ */
 function spoken(lines: ExcerptLine[]): string {
+  const cited = lines.findIndex((line) => line.cited);
   return lines
-    .map((line) =>
-      line.text === GAP ? 'Pominięto inne punkty.' : `${line.label} ${line.text}`.trim(),
-    )
+    .map((line, index) => {
+      const text =
+        line.text === GAP ? 'Pominięto inne punkty.' : `${line.label} ${line.text}`.trim();
+      return index === cited && index > 0 ? `Wskazany przepis: ${text}` : text;
+    })
     .join(' ');
 }
 

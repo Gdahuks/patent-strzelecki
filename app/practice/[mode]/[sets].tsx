@@ -145,7 +145,13 @@ export default function ExerciseScreen() {
 
   useEffect(() => cancelPendingAdvance, [cancelPendingAdvance]);
 
+  const scroll = useRef<ScrollView>(null);
+  const scrollToTop = useCallback(() => {
+    scroll.current?.scrollTo({ y: 0, animated: false });
+  }, []);
+
   const advance = useCallback((state: DeckState, avoid: string | null = null) => {
+    scrollToTop();
     const card = nextCard(state, { avoid, weak: isWeak });
     setCurrentId(card?.questionId ?? null);
     setPicked(null);
@@ -166,7 +172,7 @@ export default function ExerciseScreen() {
       setOrders((previous) => new Map(previous).set(card.questionId, drawn));
       setHistory((previous) => [...previous, card.questionId].slice(-HISTORY_LIMIT));
     }
-  }, [isWeak]);
+  }, [isWeak, scrollToTop]);
 
   useEffect(() => {
     let cancelled = false;
@@ -325,10 +331,10 @@ export default function ExerciseScreen() {
 
   // The provision under the answer makes scrolling down an everyday thing, and the list keeps
   // its position across questions — the next one would open with its text above the screen.
-  const scroll = useRef<ScrollView>(null);
-  useEffect(() => {
-    scroll.current?.scrollTo({ y: 0, animated: false });
-  }, [shownId, reviewing]);
+  // Moving through the preview; asking the next question scrolls in `advance`, since the same
+  // question can come back at once — the last one left in "Moje błędy" — with nothing here
+  // changing.
+  useEffect(scrollToTop, [shownId, reviewing, scrollToTop]);
 
   // In the preview we replay the order from when the question was asked, so the letters
   // match what was actually on screen. Alphabetical sorting is a fallback for questions from

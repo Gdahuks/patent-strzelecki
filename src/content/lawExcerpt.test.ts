@@ -273,8 +273,10 @@ describe('no excerpt rather than a misleading one', () => {
   });
 
   it('a basis naming more than one provision', () => {
-    for (const law of ['Art. 11, pkt 1 i pkt 2', 'Art. 11, pkt 1-3', 'Art. 11 pkt 1 i 2']) {
-      assert.equal(lawExcerpt(`UoBiA - ${law}`, PERMIT), null, law);
+    const lists = ['pkt 1 i pkt 2', 'pkt 1-3', 'pkt 1 i 2', 'pkt 1,2', 'pkt 1 lub 2'];
+    for (const list of [...lists, 'pkt 1, lit. a i b', 'pkt 1, lit. a, b']) {
+      const law = `UoBiA - Art. 11, ${list}`;
+      assert.equal(lawExcerpt(law, PERMIT), null, law);
     }
     assert.equal(lawExcerpt('UoBiA - Art. 11, pkt 1 i art. 30 ust. 2', PERMIT), null);
   });
@@ -329,6 +331,11 @@ describe('preview of a long excerpt', () => {
 
   it('a long one stops at a line boundary', () => {
     const lines = [line(200), line(200), line(200), line(200)];
+    assert.equal(excerptPreview(lines).length, 2);
+  });
+
+  it('never stops at an opening sentence', () => {
+    const lines = [{ ...line(400), text: `${'x'.repeat(400)}:` }, line(100), line(200)];
     assert.equal(excerptPreview(lines).length, 2);
   });
 

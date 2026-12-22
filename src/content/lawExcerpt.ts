@@ -253,8 +253,10 @@ function build(path: Element[]): ExcerptLine[] {
  */
 function namesSeveral(law: string): boolean {
   const marks = law.toLowerCase().match(/\b(?:art|ust|pkt|lit)\b|§/g) ?? [];
-  const list = /\d[a-z]?\s*(?:[-–]|\bi\b|\boraz\b)\s*\d/i;
-  return new Set(marks).size !== marks.length || list.test(law);
+  const joint = '\\s*(?:[-–,]|\\bi\\b|\\boraz\\b|\\blub\\b)\\s*';
+  const numbers = new RegExp(`\\d[a-z]?${joint}\\d`, 'i');
+  const letters = new RegExp(`\\blit\\.?\\s*[a-z]${joint}[a-z]\\b`, 'i');
+  return new Set(marks).size !== marks.length || numbers.test(law) || letters.test(law);
 }
 
 /**
@@ -298,7 +300,10 @@ export const PREVIEW_THRESHOLD = 600;
 /** A folded excerpt ends with the line that reaches this many characters. */
 const PREVIEW_LENGTH = 320;
 
-/** What a folded excerpt shows. Whole lines, and at least the start of the cited unit. */
+/**
+ * What a folded excerpt shows: whole lines, at least the start of the cited unit, and never
+ * ending on „posiadają:" — an opening with nothing after it reads as if the text were cut off.
+ */
 export function excerptPreview(lines: ExcerptLine[]): ExcerptLine[] {
   const total = lines.reduce((sum, line) => sum + line.text.length, 0);
   if (total <= PREVIEW_THRESHOLD) return lines;
@@ -308,7 +313,9 @@ export function excerptPreview(lines: ExcerptLine[]): ExcerptLine[] {
   for (const [index, line] of lines.entries()) {
     length += line.text.length;
     cited = cited || line.cited;
-    if (cited && length >= PREVIEW_LENGTH) return lines.slice(0, index + 1);
+    if (cited && length >= PREVIEW_LENGTH && !line.text.endsWith(':')) {
+      return lines.slice(0, index + 1);
+    }
   }
   return lines;
 }
