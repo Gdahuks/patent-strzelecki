@@ -151,6 +151,18 @@ describe('context around a cited unit', () => {
     ]);
   });
 
+  it('marks the rest of nested lists as skipped once, not once per level', () => {
+    const letters = unit('lett', 'a', 'a)', text('pistoletów,')) + unit('lett', 'b', 'b)', text('gazu;'));
+    const points = unit('pint', '1', '1)', text('do ochrony:') + letters) + point('2', 'do sportu.');
+    const acts = act(unit('arti', '10', 'Art. 10.', text('Uprawnia do:') + points), ['arti_10']);
+    assert.deepEqual(shown(lawExcerpt('UoBiA - Art. 10, pkt 1, lit. a', acts)), [
+      ' Uprawnia do:',
+      '   1) do ochrony:',
+      '*    a) pistoletów,',
+      '     […]',
+    ]);
+  });
+
   it('reads the registry markup of a regulation, with its line breaks', () => {
     const acts = act(
       `<div class="unit unit_para pro-text false" data-bookmark="_002_z1_p5" data-id="para_5">

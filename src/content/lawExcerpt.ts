@@ -235,7 +235,11 @@ function build(path: Element[]): ExcerptLine[] {
     const gap: ExcerptLine = { label: '', text: GAP, depth: depth + 1, cited: false };
     if (lead && skips(parts.slice(0, at))) before.push(gap);
     if (tail) after.unshift({ label: '', text: tail, depth, cited: false });
-    if (skips(parts.slice(at + 1))) after.unshift(gap);
+    // One mark is enough when the list above goes on too: two in a row say nothing more.
+    if (skips(parts.slice(at + 1))) {
+      if (after[0]?.text === GAP) after.shift();
+      after.unshift(gap);
+    }
     depth += 1;
   });
 
