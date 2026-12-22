@@ -274,11 +274,22 @@ describe('no excerpt rather than a misleading one', () => {
 
   it('a basis naming more than one provision', () => {
     const lists = ['pkt 1 i pkt 2', 'pkt 1-3', 'pkt 1 i 2', 'pkt 1,2', 'pkt 1 lub 2'];
-    for (const list of [...lists, 'pkt 1, lit. a i b', 'pkt 1, lit. a, b']) {
+    for (const list of lists) {
       const law = `UoBiA - Art. 11, ${list}`;
       assert.equal(lawExcerpt(law, PERMIT), null, law);
     }
     assert.equal(lawExcerpt('UoBiA - Art. 11, pkt 1 i art. 30 ust. 2', PERMIT), null);
+  });
+
+  it('a basis naming more than one letter', () => {
+    const letters = unit('lett', 'a', 'a)', text('pistoletów,')) + unit('lett', 'b', 'b)', text('gazu.'));
+    const acts = act(
+      unit('arti', '10', 'Art. 10.', text('Uprawnia do:') + unit('pint', '1', '1)', text('broni:') + letters)),
+      ['arti_10'],
+    );
+    const cite = (list: string) => lawExcerpt(`UoBiA - Art. 10, pkt 1, ${list}`, acts);
+    assert.ok(cite('lit. a'), 'a single letter is quoted');
+    for (const list of ['lit. a i b', 'lit. a, b', 'lit. a lub b']) assert.equal(cite(list), null, list);
   });
 
   it('two units under the same identifier', () => {

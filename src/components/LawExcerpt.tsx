@@ -15,8 +15,17 @@ import { useTheme } from '../theme';
  * Mount it with a `key` of the question, so an unfolded provision doesn't carry over to the
  * next one. Renders nothing for a question whose excerpt hasn't been read against its answer
  * (`lawExcerpt.ts`) — the link alone is the normal state for those.
+ *
+ * @param compact for the exam summary, where the text around it is 14 px rather than 16 and
+ *   the links above and below reach out with a `hitSlop` instead of a tall target.
  */
-export function LawExcerpt({ question }: { question: Question }) {
+export function LawExcerpt({
+  question,
+  compact = false,
+}: {
+  question: Question;
+  compact?: boolean;
+}) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
   const lines = useMemo(() => approvedExcerpt(question), [question]);
@@ -25,9 +34,10 @@ export function LawExcerpt({ question }: { question: Question }) {
   const preview = excerptPreview(lines);
   const folds = preview.length < lines.length;
   const shown = open ? lines : preview;
+  const text = [styles.text, compact && styles.textCompact];
 
   return (
-    <View style={styles.wrapper}>
+    <View style={compact ? styles.wrapperCompact : styles.wrapper}>
       {/* One stop for a screen reader: read line by line, a point would be separated from the
           sentence that gives it its meaning — the very thing this block exists to prevent. */}
       <View
@@ -42,9 +52,9 @@ export function LawExcerpt({ question }: { question: Question }) {
           return (
             <View key={index} style={[styles.line, { marginLeft: line.depth * INDENT }]}>
               {line.label ? (
-                <Text style={[styles.text, tone, styles.label]}>{line.label}</Text>
+                <Text style={[text, tone, styles.label]}>{line.label}</Text>
               ) : null}
-              <Text style={[styles.text, styles.body, tone]}>{line.text}</Text>
+              <Text style={[text, styles.body, tone]}>{line.text}</Text>
             </View>
           );
         })}
@@ -85,12 +95,17 @@ function spoken(lines: ExcerptLine[]): string {
 const INDENT = 14;
 
 const styles = StyleSheet.create({
-  // The link above keeps a 50-dp target by overhanging 22 dp below its text (`LawLink`,
-  // `roomy`). The list's own gap is 12, so 10 more leaves the two side by side.
+  // In practice the link above keeps a 50-dp target by overhanging 22 dp below its text
+  // (`LawLink`, `roomy`). The list's own gap is 12, so 10 more leaves the two side by side. The
+  // question screen has the plain link and takes the same spacing only to look the same.
   wrapper: { marginTop: 10 },
+  // In a card the gap is 6 and the link above reaches 6 dp down; 2 more keep it off the text.
+  // The room below belongs to the lesson link (`AttemptAnswerCard`).
+  wrapperCompact: { marginTop: 2 },
   block: { borderLeftWidth: 3, paddingLeft: 12, paddingVertical: 2, gap: 4 },
   line: { flexDirection: 'row', gap: 6 },
   text: { fontSize: 15, lineHeight: 22 },
+  textCompact: { fontSize: 14, lineHeight: 20 },
   label: { fontWeight: '600' },
   body: { flex: 1 },
   toggle: { alignSelf: 'flex-start', minHeight: 48, justifyContent: 'center', paddingRight: 16 },

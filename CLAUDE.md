@@ -334,6 +334,9 @@ without a current verdict, and `make release` would stop on the same test only a
 verdict is `approved` only when the answer follows from the text visible without unfolding;
 `focus` narrows an excerpt to the one point that holds the answer when the course cites its
 parent. The file carries opaque ids and hashes, never course text.
+The same component serves the exam summary (mistakes only, so a long list of correct answers
+stays short) and the single-question screen. The question lists in search and "Przejrzyj pytania"
+keep the bare link: their rows are tappable, and an unfold button inside would steal those taps.
 
 **Previewing an earlier question remembers the pick and the answer order** (the `picks` and
 `orders` maps on the practice screen, kept in memory only — nothing is written to the database,

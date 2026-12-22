@@ -6,6 +6,7 @@ import type { AttemptAnswer } from '../db/database';
 import { chosenTextOf } from '../engine/attemptAnswers';
 import { useTheme } from '../theme';
 import { Card, Muted } from './ui';
+import { LawExcerpt } from './LawExcerpt';
 import { LawLink } from './LawLink';
 
 /**
@@ -13,8 +14,9 @@ import { LawLink } from './LawLink';
  *
  * The look has to be the same in both sections, because it's the same content and the same
  * things get done with it: read the correct answer, check the legal basis, jump back to the
- * lesson. The only difference is the line with the user's own answer, which has nothing to add
- * when the answer was correct.
+ * lesson. Two things belong to misses only: the line with the user's own answer, which has
+ * nothing to add when the answer was correct, and the text of the provision — under every
+ * card it would stretch a twenty-question summary, and it's the mistakes that need explaining.
  *
  * The same component serves the summary right after the exam and the attempt history —
  * previously the two copies of the card lived separately and drifted apart on every change.
@@ -63,16 +65,20 @@ export function AttemptAnswerCard({ answer }: { answer: AttemptAnswer }) {
       </Text>
 
       {question.law ? <LawLink law={question.law} /> : null}
+      {answer.wasCorrect ? null : <LawExcerpt question={question} compact />}
 
       {lesson ? (
         <Pressable
           onPress={() => router.push(`/learn/${lesson.slug}`)}
           // The attempt card itself isn't tappable, so there's free space below the link
-          // (4 px of margin plus 16 px of card padding), and the target can be stretched to
-          // 44 px without taking anything away from a neighbour.
+          // (16 px of card padding), and the target can be stretched past 44 px. Above, the
+          // margin and the card's gap make the 12 dp it reaches up: a `Pressable` later in the
+          // tree wins where two overlap, so with less room the lower edge of the legal basis,
+          // or of the unfold button in `LawExcerpt`, opened the lesson.
           hitSlop={{ top: 12, bottom: 12, left: 4, right: 4 }}
           accessibilityRole="link"
           accessibilityLabel={`Powtórz lekcję: ${lesson.title}`}
+          style={styles.lesson}
         >
           <Text style={{ color: theme.accent, fontSize: 14, marginTop: 4 }}>
             Powtórz lekcję: {lesson.title} →
@@ -86,4 +92,5 @@ export function AttemptAnswerCard({ answer }: { answer: AttemptAnswer }) {
 const styles = StyleSheet.create({
   badge: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   question: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
+  lesson: { marginTop: 6 },
 });
