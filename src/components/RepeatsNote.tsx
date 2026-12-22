@@ -38,8 +38,7 @@ export function RepeatsNote({ profile }: { profile: ExamProfile }) {
     // „Z tych samych działów", not „ten sam podział": how a real committee splits the opening
     // four between the Act and the safety rules is not known (`PATENT_PROFILE`).
     'Na prawdziwym egzaminie pytania są z tych samych działów. Gdyby wziąć dziesięć takich'
-      + ' egzaminów, część pytań pewnie też by się powtórzyła. Dlatego przy losowaniu nie'
-      + ' pomijamy pytań, które już były.',
+      + ' egzaminów, część pytań pewnie też by się powtórzyła.',
     'Te, które często widzisz, opanuj najlepiej, bo mają największą szansę się trafić.',
     'Egzamin próbny jest po to, żeby sprawdzić, jak poszłoby Ci na prawdziwym. Jeśli chcesz'
       + ' przerobić wszystkie pytania, lepsze będą fiszki albo test ABC w zakładce Ćwiczenia.',

@@ -13,6 +13,7 @@ import {
   unansweredNumbers,
   criticalCount,
   areaProgress,
+  attemptsSince,
   drawExam,
   formatRemaining,
   gradeExam,
@@ -788,6 +789,114 @@ describe('the WPA profile', () => {
       [base[0][0][0].id, base[0][0][1].id],
     );
     assert.doesNotThrow(() => drawExam(result, WPA_PROFILE, seeded(12)));
+  });
+});
+
+describe('resting recently asked questions', () => {
+  /** A run of WPA papers, each drawn knowing the ones before it. */
+  function run(papers: number, seed: number): string[][] {
+    const random = seeded(seed);
+    const past: { questionId: string }[][] = [];
+    for (let i = 0; i < papers; i += 1) {
+      const paper = drawExam(single(200), WPA_PROFILE, random, attemptsSince(past));
+      past.unshift(paper.map((entry) => ({ questionId: entry.question.id })));
+    }
+    return past.map((paper) => paper.map((entry) => entry.questionId)).reverse();
+  }
+
+  it('attemptsSince counts from the latest attempt a question appeared in', () => {
+    const paper = (...ids: string[]) => ids.map((questionId) => ({ questionId }));
+    const since = attemptsSince([paper('a'), paper('b', 'a'), paper('c')]);
+
+    assert.deepEqual([...since], [['a', 1], ['b', 2], ['c', 3]]);
+  });
+
+  it('rarely repeats the previous paper, yet never rules it out', () => {
+    // An even draw repeats two questions of the previous paper on average.
+    let repeated = 0;
+    let papers = 0;
+    for (let seed = 1; seed <= 60; seed += 1) {
+      const drawn = run(10, seed);
+      drawn.slice(1).forEach((paper, i) => {
+        repeated += paper.filter((id) => drawn[i].includes(id)).length;
+        papers += 1;
+      });
+    }
+
+    assert.ok(repeated / papers < 0.3, `${repeated} in ${papers} papers`);
+    assert.ok(repeated > 0, 'a repeat must stay possible');
+  });
+
+  it('gets through the list faster than an even draw', () => {
+    // Ten even draws show about 130 of the 200 questions.
+    let shown = 0;
+    for (let seed = 1; seed <= 20; seed += 1) shown += new Set(run(10, seed).flat()).size;
+
+    assert.ok(shown / 20 > 155, `${shown / 20} questions shown`);
+  });
+
+  it('gives a question its full chance back after ten attempts, a quarter after five', () => {
+    // Half of the pool was last asked `age` attempts ago, the other half never.
+    const shareOfOld = (age: number) => {
+      const since = new Map(single(200)[0][0].slice(0, 100).map((q) => [q.id, age]));
+      const random = seeded(age);
+      let old = 0;
+      for (let i = 0; i < 400; i += 1) {
+        old += drawExam(single(200), WPA_PROFILE, random, since)
+          .filter((entry) => since.has(entry.question.id)).length;
+      }
+      return old / (400 * 20);
+    };
+
+    const [half, full] = [shareOfOld(5), shareOfOld(10)];
+    assert.ok(half > 0.17 && half < 0.27, `after five: ${half}`);
+    assert.ok(full > 0.46 && full < 0.54, `after ten: ${full}`);
+  });
+
+  it('composes a full paper when every question was on the last one', () => {
+    const everything = [single(20)[0][0].map((q) => ({ questionId: q.id }))];
+    const exam = drawExam(single(20), WPA_PROFILE, seeded(3), attemptsSince(everything));
+
+    assert.equal(new Set(exam.map((entry) => entry.question.id)).size, 20);
+  });
+
+  it('keeps the previous licence paper away, yet lets small areas repeat', () => {
+    // The app's own area sizes. An even draw repeats something from the previous paper on 29%
+    // of papers, and 2.6 earlier questions on the tenth.
+    const areas = full({ uobia: 268, bezpieczenstwo: 24, regulaminy: 36, budowa: 84, karne: 41 });
+    let back = 0;
+    let onTenth = 0;
+    const runs = 150;
+    for (let seed = 1; seed <= runs; seed += 1) {
+      const random = seeded(seed);
+      const past: { questionId: string }[][] = [];
+      for (let i = 0; i < 10; i += 1) {
+        const since = attemptsSince(past);
+        const paper = drawExam(areas, PATENT_PROFILE, random, since);
+        const ages = paper.flatMap((entry) => since.get(entry.question.id) ?? []);
+        if (ages.includes(1)) back += 1;
+        if (i === 9) onTenth += ages.length;
+        past.unshift(paper.map((entry) => ({ questionId: entry.question.id })));
+      }
+    }
+
+    assert.ok(back / (runs * 9) < 0.05, `${back} papers repeated the previous one`);
+    assert.ok(onTenth / runs > 1.4, `${onTenth / runs} repeats on the tenth paper`);
+  });
+
+  it('never changes which areas a licence paper is made of', () => {
+    // Every safety question was just asked: they still get their share of the opening four.
+    const since = new Map(full()[0][1].map((q) => [q.id, 1]));
+    const safety = (known?: Map<string, number>) => {
+      const random = seeded(17);
+      let count = 0;
+      for (let i = 0; i < 1000; i += 1) {
+        count += safetyInCritical(drawExam(full(), PATENT_PROFILE, random, known));
+      }
+      return count / 1000;
+    };
+
+    assert.ok(Math.abs(safety(since) - safety()) < 0.1, `${safety(since)} against ${safety()}`);
   });
 });
 

@@ -19,6 +19,7 @@ import {
   EXAM_PROFILES,
   type ExamProfileId,
   PATENT_PROFILE,
+  WPA_PROFILE,
   examProfile,
   criticalCount,
 } from '../../src/engine/exam';
@@ -209,6 +210,15 @@ export default function EgzaminScreen() {
             some questions return far more often than others; the WPA list is one flat pool. */}
         {standings.repeats && profile.id === PATENT_PROFILE.id ? (
           <RepeatsNote profile={profile} />
+        ) : profile.id === WPA_PROFILE.id ? (
+          // Compared question by question, all three options included, with the list on the
+          // Gdańsk police BIP page (22 December 2026): the same 200, none missing, none added.
+          // `categories.package.test` holds only the count, so the sentence has to be checked
+          // against the list again when the course changes these questions.
+          <Muted>
+            Te {pool.length} pytań to cała lista, którą Policja opublikowała na ten egzamin. Może
+            trafić się każde z nich, a innych nie powinno być.
+          </Muted>
         ) : (
           <Muted>
             Kolejność pytań i odpowiedzi jest losowana, żeby nie dało się wkuwać pozycji.

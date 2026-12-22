@@ -20,6 +20,7 @@ import {
   type AreaTally,
   type ExamProfileId,
   areaProgress,
+  attemptsSince,
   hasRepeats,
   latestMisses,
   latestVerdicts,
@@ -449,6 +450,17 @@ export async function examVerdicts(profile: ExamProfileId): Promise<Map<string, 
   );
 
   return latestVerdicts(parseAnswers(rows));
+}
+
+/** How many attempts ago this profile last asked each question — see `attemptsSince`. */
+export async function questionsSince(profile: ExamProfileId): Promise<Map<string, number>> {
+  const database = await db();
+  const rows = await database.getAllAsync<{ answers: string }>(
+    'SELECT answers FROM exam_attempts WHERE profile = ? ORDER BY finished_at DESC',
+    [profile],
+  );
+
+  return attemptsSince(parseAnswers(rows));
 }
 
 /**
