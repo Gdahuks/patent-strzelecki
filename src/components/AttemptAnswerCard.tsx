@@ -6,6 +6,7 @@ import type { AttemptAnswer } from '../db/database';
 import { chosenTextOf } from '../engine/attemptAnswers';
 import { useTheme } from '../theme';
 import { Card, Muted } from './ui';
+import { LawExcerpt } from './LawExcerpt';
 import { LawLink } from './LawLink';
 
 /**
@@ -13,8 +14,9 @@ import { LawLink } from './LawLink';
  *
  * The look has to be the same in both sections, because it's the same content and the same
  * things get done with it: read the correct answer, check the legal basis, jump back to the
- * lesson. The only difference is the line with the user's own answer, which has nothing to add
- * when the answer was correct.
+ * lesson. Two things belong to misses only: the line with the user's own answer, which has
+ * nothing to add when the answer was correct, and the text of the provision — under every
+ * card it would stretch a twenty-question summary, and it's the mistakes that need explaining.
  *
  * The same component serves the summary right after the exam and the attempt history —
  * previously the two copies of the card lived separately and drifted apart on every change.
@@ -63,13 +65,15 @@ export function AttemptAnswerCard({ answer }: { answer: AttemptAnswer }) {
       </Text>
 
       {question.law ? <LawLink law={question.law} /> : null}
+      {answer.wasCorrect ? null : <LawExcerpt question={question} compact />}
 
       {lesson ? (
         <Pressable
           onPress={() => router.push(`/learn/${lesson.slug}`)}
           // The attempt card itself isn't tappable, so there's free space below the link
           // (4 px of margin plus 16 px of card padding), and the target can be stretched to
-          // 44 px without taking anything away from a neighbour.
+          // 44 px without taking anything away from a neighbour. Above, `LawExcerpt` leaves
+          // exactly these 12 dp under its unfold button.
           hitSlop={{ top: 12, bottom: 12, left: 4, right: 4 }}
           accessibilityRole="link"
           accessibilityLabel={`Powtórz lekcję: ${lesson.title}`}

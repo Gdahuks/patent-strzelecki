@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { LawExcerpt } from '../../src/components/LawExcerpt';
 import { LawLink } from '../../src/components/LawLink';
 import { useBottomInset } from '../../src/components/safeArea';
 import { Button, Muted } from '../../src/components/ui';
@@ -15,8 +16,8 @@ import { useTheme } from '../../src/theme';
  * The result used to open the question's lesson scrolled to the search phrase, which sits in
  * the lesson's text by coincidence, not because the question is there: "wyższej" landed on a
  * paragraph about the civil code. Here the reader sees the question itself, the correct answer
- * first and the wrong ones under it, with the legal basis visible straight away — the answer
- * is already on screen, so there is nothing for it to give away.
+ * first and the wrong ones under it, with the legal basis and its text visible straight away —
+ * the answer is already on screen, so there is nothing for them to give away.
  *
  * Nothing is written: looking a question up is not practising it.
  */
@@ -69,6 +70,7 @@ export default function QuestionScreen() {
           <LawLink law={question.law} />
         </View>
       ) : null}
+      <LawExcerpt key={question.id} question={question} />
 
       {lesson ? (
         // Opens the lesson where the reader left it, with no search: the question's phrase is
