@@ -155,6 +155,10 @@ describe('findHelpersScript', () => {
     assert.match(script, /'MARK'/);
   });
 
+  it("skips the app's own note about a missing amendment", () => {
+    assert.match(script, /parent\.className === 'nowela'/);
+  });
+
   it('walks nodes from the end, so as not to invalidate positions', () => {
     assert.match(script, /for \(var h = hits\.length - 1; h >= 0; h--\)/);
   });

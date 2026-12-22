@@ -27,7 +27,7 @@ import { glossaryScript } from '../../src/content/glossaryScript';
 import { parseMissingMessage, withMissingNotes } from '../../src/content/missingAmendments';
 import { openInAppBrowser } from '../../src/content/openSource';
 import { findHelpersScript } from '../../src/content/findInPage';
-import { applyVersions, dateLabel, unitLabel } from '../../src/content/versions';
+import { applyVersions, dateLabel, dayKey, unitLabel } from '../../src/content/versions';
 import { SCROLL_PROPS } from '../../src/content/webviewProps';
 import { jumpScript } from '../../src/content/jumpScript';
 import {
@@ -183,7 +183,7 @@ export default function ActScreen() {
   }
   .nowela-link { color: ${theme.accent}; font-weight: 600; padding: 0.3em 0; }
   body { padding-bottom: ${bottomInset}px; }
-</style></head><body>${withMissingNotes(wordings.html, act, new Date())}</body></html>`;
+</style></head><body>${withMissingNotes(wordings.html, act, dayKey(new Date()))}</body></html>`;
   }, [act, wordings, theme, contentSize, bottomInset]);
 
   const { accept: acceptFind, query: findQuery, rerun: rerunFind } = find;

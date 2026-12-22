@@ -89,12 +89,19 @@ export interface Amendment {
   date: string;
   /**
    * The day it was published in the Dziennik Ustaw, when the registry knows it. This and
-   * `units` are filled in only for an act with text, and a bundle older than the code may
+   * `changed` are filled in only for an act with text, and a bundle older than the code may
    * lack both.
    */
   announced?: string;
-  /** Units it changes, e.g. `arti_3`. Empty means the scraper couldn't tell — not "none". */
-  units?: string[];
+  /**
+   * Articles (paragraphs in a regulation) it certainly changes, adds or repeals, e.g.
+   * `arti_3`. Empty or missing means the scraper couldn't tell — not "none".
+   *
+   * The bundle also carries `units`, a deliberately over-inclusive list for the scraper's own
+   * build check. It holds articles the amendment merely mentions and paragraphs inside
+   * articles, so nothing shown to the reader may be built from it.
+   */
+  changed?: string[];
 }
 
 /** An entry in the document list: a name and an address. */

@@ -9,8 +9,8 @@ import {
   withMissingNotes,
 } from './missingAmendments';
 
-const TODAY = new Date(2026, 11, 23);
-const DAY_BEFORE = new Date(2026, 11, 22);
+const TODAY = '2026-12-23';
+const DAY_BEFORE = '2026-12-22';
 
 function amendment(partial: Partial<Amendment> = {}): Amendment {
   return {
@@ -18,7 +18,7 @@ function amendment(partial: Partial<Amendment> = {}): Amendment {
     url: 'https://example.test/1646.pdf',
     date: '2026-12-23',
     announced: '2026-12-08',
-    units: ['arti_3'],
+    changed: ['arti_3'],
     ...partial,
   };
 }
@@ -75,7 +75,7 @@ describe('the line on an act card', () => {
 
   it('lists several articles in reading order', () => {
     assert.equal(
-      note([amendment({ units: ['arti_15a', 'arti_3', 'arti_7'] })])!.text,
+      note([amendment({ changed: ['arti_15a', 'arti_3', 'arti_7'] })])!.text,
       'Brakuje tu zmian w art. 3, 7 i 15a, które obowiązują od 23.12.2026. '
         + 'Żadne pytanie w aplikacji nie powołuje się na te artykuły.',
     );
@@ -83,13 +83,14 @@ describe('the line on an act card', () => {
 
   it('counts articles when the list would be too long', () => {
     const units = ['1', '2', '3', '4', '5', '6'].map((n) => `arti_${n}`);
-    assert.match(note([amendment({ units })])!.text, /^Brakuje tu zmian w 6 artykułach, które/);
+    const { text } = note([amendment({ changed: units })])!;
+    assert.match(text, /^Brakuje tu zmian w 6 artykułach, które/);
   });
 
   it('two amendments of one article with different dates', () => {
     assert.equal(
       note([amendment(), amendment({ eli: 'DU/2026/1700', date: '2027-01-15' })])!.text,
-      'Brakuje tu zmian w art. 3. Ostatnia wejdzie w życie 15.01.2027. '
+      'Brakuje tu zmian w art. 3. Pierwsza obowiązuje od 23.12.2026. '
         + 'Żadne pytanie w aplikacji nie powołuje się na ten artykuł.',
     );
   });
@@ -98,19 +99,31 @@ describe('the line on an act card', () => {
     // Empty units mean the amendment could not be read, and a bundle older than the code has
     // no such field. One unread amendment also spoils the list from the other.
     for (const units of [[], undefined]) {
-      assert.deepEqual(note([amendment({ units })]), {
+      assert.deepEqual(note([amendment({ changed: units })]), {
         text: 'Brakuje tu nowelizacji, która obowiązuje od 23.12.2026.',
         matters: true,
       });
     }
-    assert.deepEqual(note([amendment(), amendment({ units: [] })]), {
+    assert.deepEqual(note([amendment(), amendment({ changed: [] })]), {
       text: 'Brakuje tu 2 nowelizacji, które obowiązują od 23.12.2026.',
       matters: true,
     });
   });
 
+  it('says nothing about dates when one of them is missing', () => {
+    const both = note([amendment(), amendment({ date: '' })])!;
+    assert.match(both.text, /^Brakuje tu zmian w art\. 3\. Żadne/);
+  });
+
+  it('ignores the over-inclusive list the scraper keeps for its own check', () => {
+    // DU/2026/902 changes only art. 269b of the Penal Code; `units` also names an article it
+    // quotes and a paragraph number that repeats in every article.
+    const wide = { ...amendment({ changed: ['arti_7'] }), units: ['arti_3', 'arti_7', 'para_1'] };
+    assert.match(note([wide], ['UoBiA art. 3 § 1'])!.text, /^Brakuje tu zmiany w art\. 7,.*Żadne/);
+  });
+
   it('writes a superscript article number as a superscript', () => {
-    assert.match(note([amendment({ units: ['arti_60_1'] })])!.text, /w art\. 60¹,/);
+    assert.match(note([amendment({ changed: ['arti_60_1'] })])!.text, /w art\. 60¹,/);
   });
 });
 
@@ -120,6 +133,12 @@ describe('questions citing a unit', () => {
 
   it('sees a unit named second in the basis', () => {
     assert.equal(count('UoBiA art. 9 ust. 6 i art. 30 ust. 2', 'arti_30'), 1);
+  });
+
+  it('sees an act named second in the basis', () => {
+    const penal = { ...uobia([]), slug: 'kodeks-karny', lawPrefix: 'KK', lawDefault: false };
+    const law = 'UoBiA - Art. 5, ust. 2 KK - Art. 263, § 2';
+    assert.equal(questionsCiting(penal, ['arti_263'], [{ law }], [act, penal]), 1);
   });
 
   it('does not take art. 30 for art. 3', () => {
@@ -151,8 +170,18 @@ describe('the note in the act text', () => {
 
   it('leaves the text alone when the unit is not in it or nothing is known', () => {
     for (const units of [['arti_99'], [], undefined]) {
-      const act = uobia([amendment({ units })]);
+      const act = uobia([amendment({ changed: units })]);
       assert.equal(withMissingNotes(act.html, act, TODAY), act.html);
+    }
+  });
+
+  it('puts the earlier of two changes on top', () => {
+    const later = amendment({ eli: 'DU/2027/5', date: '2027-02-01' });
+    for (const list of [[amendment(), later], [later, amendment()]]) {
+      const act = uobia(list);
+      const html = withMissingNotes(act.html, act, TODAY);
+      assert.ok(html.indexOf('zmienił się 23.12.2026') < html.indexOf('zmieni się 1.02.2027'));
+      assert.ok(html.includes('zmienił się 23.12.2026') && html.includes('zmieni się 1.02.2027'));
     }
   });
 
@@ -163,5 +192,6 @@ describe('the note in the act text', () => {
     assert.equal(parseMissingMessage(message ?? '', act), 'https://example.test/1646.pdf');
     assert.equal(parseMissingMessage('{"type":"przyszle"}', act), null);
     assert.equal(parseMissingMessage('nowelizacja:7', act), null);
+    assert.equal(parseMissingMessage('nowelizacja:', act), null);
   });
 });

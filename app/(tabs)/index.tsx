@@ -12,6 +12,7 @@ import {
   sourceUrl,
 } from '../../src/content/acts';
 import { missingNote } from '../../src/content/missingAmendments';
+import { dayKey } from '../../src/content/versions';
 import { openInAppBrowser } from '../../src/content/openSource';
 import { content } from '../../src/content/store';
 import type { Lesson } from '../../src/content/types';
@@ -32,15 +33,19 @@ export default function NaukaScreen() {
   const router = useRouter();
   const [reading, setReading] = useState<Map<string, Reading>>(new Map());
 
-  // The day is taken when the tab is first opened, as on the act screen.
-  const missing = useMemo(() => {
-    const today = new Date();
-    return new Map(
-      allActs()
-        .filter(isReadable)
-        .map((act) => [act.slug, missingNote(act, content.questions, allActs(), today)]),
-    );
-  }, []);
+  // By day, because the tab stays mounted for as long as the app lives: a note that says
+  // "wejdzie w życie" has to change its mind once the day comes. Returning to the tab
+  // re-renders it (`refresh`).
+  const today = dayKey(new Date());
+  const missing = useMemo(
+    () =>
+      new Map(
+        allActs()
+          .filter(isReadable)
+          .map((act) => [act.slug, missingNote(act, content.questions, allActs(), today)]),
+      ),
+    [today],
+  );
 
   const refresh = useCallback(() => {
     void loadAllReading().then(setReading);

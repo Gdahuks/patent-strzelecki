@@ -9,13 +9,12 @@
  *
  * It never says "this won't be on the exam": that isn't something the app can know.
  *
- * Pure — questions and today's date come in as parameters.
+ * Pure — questions and today's date (`dayKey`) come in as parameters.
  */
 
 import { type Act, resolveLaw } from './acts';
 import { formatDay } from '../engine/dates';
 import { plural } from '../engine/plural';
-import { dayKey } from './versions';
 
 /** Above this many units the list stops being readable and becomes a count. */
 const LISTED_UNITS = 5;
@@ -50,8 +49,9 @@ function inOrder(refs: Iterable<string>): string[] {
  * How many questions cite any of the given units of an act.
  *
  * A basis can name several provisions („art. 9 ust. 6 i art. 30 ust. 2") and `resolveLaw`
- * returns the first one only, so every article number in the text counts. Too many is the safe
- * direction here: the sentence that matters is "no question cites it".
+ * returns the first one only, so every article number in the text counts, also when the basis
+ * opens with another act. Too many is the safe direction here: the sentence that matters is
+ * "no question cites it".
  */
 export function questionsCiting(
   act: Act,
@@ -64,8 +64,11 @@ export function questionsCiting(
   return questions.filter(({ law }) => {
     if (!law) return false;
     const target = resolveLaw(law, acts);
-    if (target?.slug !== act.slug) return false;
-    if (target.ref && wanted.has(target.ref.split('/')[0])) return true;
+    if (target?.slug === act.slug) {
+      if (target.ref && wanted.has(target.ref.split('/')[0])) return true;
+    } else if (!law.includes(act.lawPrefix)) {
+      return false;
+    }
     return [...law.toLowerCase().matchAll(/(art\.?|§)\s*(\d+[a-z]*)/g)].some(([, mark, number]) =>
       wanted.has(`${mark === '§' ? 'para' : 'arti'}_${number}`),
     );
@@ -77,20 +80,22 @@ export function missingNote(
   act: Act,
   questions: readonly { law: string | null }[],
   acts: Act[],
-  today: Date,
+  today: string,
 ): MissingNote | null {
   const missing = act.amendments ?? [];
   if (missing.length === 0) return null;
 
-  // One amendment with unread units makes the whole list incomplete, and an incomplete list
-  // would pass for a full one.
-  const read = missing.every((it) => it.units?.length && it.units.every((ref) => UNIT.test(ref)));
-  const units = read ? inOrder(missing.flatMap((it) => it.units ?? [])) : [];
+  // One amendment the scraper couldn't read makes the whole list incomplete, and an incomplete
+  // list would pass for a full one.
+  const read = missing.every(
+    (it) => it.changed?.length && it.changed.every((ref) => UNIT.test(ref)),
+  );
+  const units = read ? inOrder(missing.flatMap((it) => it.changed ?? [])) : [];
   const paragraphs = units.length > 0 && units.every((ref) => ref.startsWith('para_'));
 
   const days = inOrder(missing.map((it) => it.date).filter(Boolean));
-  const latest = days[days.length - 1];
-  const inForce = latest !== undefined && latest <= dayKey(today);
+  const dated = missing.every((it) => it.date);
+  const inForce = days.length > 0 && days[0] <= today;
   const oneUnit = units.length === 1;
   const oneChange = missing.length === 1 && (oneUnit || !read);
 
@@ -105,13 +110,14 @@ export function missingNote(
   }
 
   let sentence = `Brakuje tu ${what}.`;
-  if (latest && days.length === 1 && missing.every((it) => it.date)) {
+  if (dated && days.length === 1) {
     const when = oneChange
       ? inForce ? 'która obowiązuje od' : 'która wejdzie w życie'
       : inForce ? 'które obowiązują od' : 'które wejdą w życie';
-    sentence = `Brakuje tu ${what}, ${when} ${formatDay(latest)}.`;
-  } else if (latest) {
-    sentence += ` Ostatnia ${inForce ? 'obowiązuje od' : 'wejdzie w życie'} ${formatDay(latest)}.`;
+    sentence = `Brakuje tu ${what}, ${when} ${formatDay(days[0])}.`;
+  } else if (dated) {
+    // The first one, not the last: from that day on the text shown is out of date.
+    sentence += ` Pierwsza ${inForce ? 'obowiązuje od' : 'wejdzie w życie'} ${formatDay(days[0])}.`;
   }
   if (!read) return { text: sentence, matters: true };
 
@@ -144,12 +150,18 @@ const MESSAGE = 'nowelizacja:';
  * unit the amendment adds isn't in the text, so it has no heading to put a note under — the
  * card still names it.
  */
-export function withMissingNotes(html: string, act: Act, today: Date): string {
+export function withMissingNotes(html: string, act: Act, today: string): string {
   let out = html;
 
-  (act.amendments ?? []).forEach((amendment, position) => {
-    if (!amendment.date) return;
-    const past = amendment.date <= dayKey(today);
+  // Each note goes right under the heading, so the latest goes in first and the earliest ends
+  // up on top.
+  const latestFirst = (act.amendments ?? [])
+    .map((amendment, position) => ({ amendment, position }))
+    .filter(({ amendment }) => amendment.date)
+    .sort((a, b) => b.amendment.date.localeCompare(a.amendment.date));
+
+  latestFirst.forEach(({ amendment, position }) => {
+    const past = amendment.date <= today;
     const day = formatDay(amendment.date);
     const link =
       `<span class="nowela-link" role="link" onclick="window.ReactNativeWebView.postMessage(`
@@ -158,7 +170,7 @@ export function withMissingNotes(html: string, act: Act, today: Date): string {
       ? `, ogłoszonym ${formatDay(amendment.announced)}`
       : '';
 
-    for (const ref of amendment.units ?? []) {
+    for (const ref of amendment.changed ?? []) {
       const at = out.indexOf(`data-id="${ref}"`);
       const heading = at < 0 ? -1 : out.indexOf('</h3>', at);
       if (heading < 0) continue;
@@ -177,6 +189,6 @@ export function withMissingNotes(html: string, act: Act, today: Date): string {
 
 /** The address behind a tapped note, or null for any other message of the act screen. */
 export function parseMissingMessage(raw: string, act: Act): string | null {
-  if (!raw.startsWith(MESSAGE)) return null;
-  return act.amendments?.[Number(raw.slice(MESSAGE.length))]?.url ?? null;
+  const found = /^nowelizacja:(\d+)$/.exec(raw);
+  return found ? (act.amendments?.[Number(found[1])]?.url ?? null) : null;
 }
