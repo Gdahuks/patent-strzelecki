@@ -47,6 +47,8 @@ export function RepeatsNote({ profile }: { profile: ExamProfile }) {
       <Pressable
         onPress={() => setOpen(true)}
         accessibilityRole="button"
+        // Without it the label is assembled from the children, the icon's glyph included.
+        accessibilityLabel={TITLE}
         style={({ pressed }) => [styles.row, pressed && styles.pressed]}
       >
         <Ionicons name="help-circle-outline" size={20} color={theme.accent} />

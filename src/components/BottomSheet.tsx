@@ -87,6 +87,6 @@ const styles = StyleSheet.create({
   // instead of scrolling — exactly the case this sheet was built to handle.
   scroll: { flexShrink: 1 },
   button: { borderRadius: 12, paddingVertical: 14, paddingHorizontal: 22 },
-  buttonLabel: { fontSize: 16, fontWeight: '600' },
+  buttonLabel: { fontSize: 16, fontWeight: '600', textAlign: 'center' },
   pressed: { opacity: 0.65 },
 });
