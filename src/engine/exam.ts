@@ -69,6 +69,15 @@ export interface ExamProfile {
   timeLimitSeconds: number;
   /** Composition of the paper, critical layers first. */
   layers: readonly ExamLayer[];
+  /**
+   * Whether a question asked recently is less likely to be drawn again (`restedOrder`).
+   *
+   * Off for the licence exam on purpose. Its areas differ in size because the exam is built
+   * that way, and a question from a small one coming back often is what a run of real papers
+   * would look like. The police list is one flat pool, where repeats teach nothing about the
+   * exam and only keep the rest of the list out of sight.
+   */
+  restsQuestions?: boolean;
 }
 
 export const PATENT_PROFILE: ExamProfile = {
@@ -123,6 +132,7 @@ export const WPA_PROFILE: ExamProfile = {
   // The whole paper from the course's copy of the official police question set. One band with
   // one source rather than a special case, so both exams go through the same drawing code.
   layers: [{ sources: [{ category: 'wpa' }], count: 20, critical: false }],
+  restsQuestions: true,
 };
 
 /** Questions at the front of the paper that must all be correct. Zero means no such group. */
@@ -291,6 +301,24 @@ export function hasRepeats(attempts: readonly (readonly { questionId: string }[]
     }
   }
   return false;
+}
+
+/**
+ * How many attempts ago each question was last asked: 1 for the latest attempt.
+ *
+ * @param attempts answers from past attempts, most recent first
+ */
+export function attemptsSince(
+  attempts: readonly (readonly { questionId: string }[])[],
+): Map<string, number> {
+  const since = new Map<string, number>();
+
+  attempts.forEach((attempt, index) => {
+    for (const { questionId } of attempt) {
+      if (!since.has(questionId)) since.set(questionId, index + 1);
+    }
+  });
+  return since;
 }
 
 /** How one subject area stands: distinct questions asked, and how many are currently right. */
@@ -471,17 +499,51 @@ function pickSource(
 }
 
 /**
+ * A random order that favours, towards the end, questions that haven't been asked lately.
+ *
+ * A question asked `n` attempts ago has `(n / rest)²` of a new one's chance, back to full
+ * after `rest` attempts — the number of papers the pool holds, ten for the 200 police
+ * questions. A weight and not a ban: a question from the last paper can still come up, about
+ * once in twenty-odd attempts instead of twice in every one. Simulated on 200 questions, the
+ * fifth paper repeats one question instead of seven, and ten papers show 168 instead of 130.
+ *
+ * The order comes from one key per question, `log(u) / weight`: taking the highest keys is a
+ * weighted draw without replacement (Efraimidis–Spirakis).
+ *
+ * @param perPaper how many of these questions one paper takes
+ */
+function restedOrder(
+  questions: Question[],
+  perPaper: number,
+  since: ReadonlyMap<string, number>,
+  random: () => number,
+): Question[] {
+  const rest = Math.max(1, Math.floor(questions.length / perPaper));
+  return questions
+    .map((question) => {
+      const age = since.get(question.id) ?? Infinity;
+      const weight = Math.min(1, (age / rest) ** 2);
+      return { question, key: Math.log(random()) / weight };
+    })
+    .sort((a, b) => a.key - b.key)
+    .map((entry) => entry.question);
+}
+
+/**
  * Draws the paper: `count` questions from each band, critical bands first.
  *
  * A profile with no critical layer, like the police exam, comes out as one flat draw — no
  * special case needed, the critical group is simply empty.
  *
- * @param layers each layer's pool, in the same order as `profile.layers`
+ * @param bands each layer's pools, in the same order as `profile.layers`
+ * @param since how many attempts ago each question was last asked (`attemptsSince`); read only
+ *   by a profile that rests its questions
  */
 export function drawExam(
   bands: Question[][][],
   profile: ExamProfile,
   random: () => number = Math.random,
+  since: ReadonlyMap<string, number> = new Map(),
 ): ExamQuestion[] {
   const critical: { question: Question }[] = [];
   const rest: { question: Question }[] = [];
@@ -499,7 +561,10 @@ export function drawExam(
       for (const question of bands[bandIndex]?.[sourceIndex] ?? []) {
         if (!taken.has(question.id)) unique.set(question.id, question);
       }
-      return shuffle([...unique.values()], random);
+      // Questions are taken off the end.
+      return profile.restsQuestions
+        ? restedOrder([...unique.values()], layer.count, since, random)
+        : shuffle([...unique.values()], random);
     });
     const filled = layer.sources.map(() => 0);
     const drawn: { question: Question }[] = [];

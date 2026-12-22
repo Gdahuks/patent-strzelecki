@@ -23,7 +23,7 @@ import { Button, Card, Muted } from '../../src/components/ui';
 import { profileBands, profileMisses, profileQuestions } from '../../src/content/examPool';
 import { content } from '../../src/content/store';
 import type { Letter } from '../../src/content/types';
-import { missedQuestionIds, saveAttempt } from '../../src/db/database';
+import { missedQuestionIds, questionsSince, saveAttempt } from '../../src/db/database';
 import {
   type ExamProfile,
   type ExamQuestion,
@@ -100,9 +100,13 @@ export default function ExamAttemptScreen() {
             profile,
           )
         : fullBands;
+      // Not for the exam from mistakes: bringing questions back is what that one is for.
+      const since = profile.restsQuestions && !fromWeak
+        ? await questionsSince(profile.id)
+        : undefined;
       if (cancelled) return;
 
-      const paper = drawExam(bands, profile);
+      const paper = drawExam(bands, profile, Math.random, since);
       startedAt.current = Date.now();
       finished.current = false;
       setRemaining(profile.timeLimitSeconds);
