@@ -510,8 +510,9 @@ function pickSource(
  *
  * Simulated with the real pool sizes. Licence exam: a question from the previous paper turns
  * up on 1.5% of papers instead of 29%, while the tenth paper still repeats two earlier
- * questions (2.5 with an even draw), and the same pair no more often than before. Police list: the fifth paper repeats one question instead of seven,
- * and ten papers show 168 of the 200 instead of 130.
+ * questions (2.5 with an even draw), and the same pair no more often than before. Police
+ * list: the fifth paper repeats one question instead of seven, and ten papers show 168 of the
+ * 200 instead of 130.
  *
  * The order comes from one key per question, `log(u) / weight`: taking the highest keys is a
  * weighted draw without replacement (Efraimidis–Spirakis).
