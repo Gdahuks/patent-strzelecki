@@ -2,7 +2,6 @@ import { Stack, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FlatList,
-  Modal,
   Platform,
   Pressable,
   ScrollView,
@@ -12,6 +11,7 @@ import {
 } from 'react-native';
 import { WebView, type WebViewMessageEvent } from 'react-native-webview';
 
+import { BottomSheet } from '../../src/components/BottomSheet';
 import { FindBar, useFindInPage } from '../../src/components/FindBar';
 import { HeaderIcon } from '../../src/components/HeaderIcon';
 import { HeaderTitle } from '../../src/components/HeaderTitle';
@@ -411,62 +411,17 @@ export default function ActScreen() {
         />
       )}
 
-      {/* A bottom sheet, not a separate route: a new file under `app/` breaks the typecheck
-          until the dev server has been started, and `make ios`/`make android` chain through
-          `tsc` — so the build would silently fail to be produced at all. */}
-      <Modal
+      {/* "Nowe brzmienie" (new wording), not just "Brzmienie": the sheet opens from a
+          provision that is in force today, so without that word the title read like an
+          announcement that the provision below it was about to lapse. What lands here is a
+          provision that didn't fit inside a tooltip, i.e. as a rule a whole article. */}
+      <BottomSheet
         visible={passage !== null}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setPassage(null)}
+        title={`Nowe brzmienie od ${passage ? dateLabel(passage.from) : ''}`}
+        onClose={() => setPassage(null)}
       >
-        <View style={styles.sheetRoot}>
-          {/* The backdrop is the first child, so a screen reader used to start on it instead
-              of the sheet's title. The button below and the back gesture already handle
-              closing, so the backdrop doesn't need to be an action — and as an action, it
-              was the first thing to skip past. */}
-          <Pressable
-            style={styles.sheetBackdrop}
-            onPress={() => setPassage(null)}
-            accessibilityElementsHidden
-            importantForAccessibility="no"
-          />
-          <View
-            style={[
-              styles.sheet,
-              {
-                backgroundColor: theme.surface,
-                borderTopColor: theme.border,
-                paddingBottom: bottomInset + 32,
-              },
-            ]}
-          >
-            {/* "Nowe brzmienie" (new wording), not just "Brzmienie": the sheet opens from a
-                provision that is in force today, so without that word the title read like an
-                announcement that the provision below it was about to lapse. */}
-            <Text style={[styles.sheetTitle, { color: theme.text }]}>
-              Nowe brzmienie od {passage ? dateLabel(passage.from) : ''}
-            </Text>
-            {/* Scrolling is essential here, not a nicety: what lands in the sheet is a
-                provision that didn't fit inside a tooltip, i.e. as a rule a whole article
-                of the code. */}
-            <ScrollView style={styles.sheetScroll}>
-              <Text style={[styles.sheetText, { color: theme.text }]}>{passage?.content}</Text>
-            </ScrollView>
-            <Pressable
-              onPress={() => setPassage(null)}
-              accessibilityRole="button"
-              style={({ pressed }) => [
-                styles.button,
-                { backgroundColor: theme.accent },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Text style={[styles.buttonLabel, { color: theme.onFill }]}>Zamknij</Text>
-            </Pressable>
-          </View>
-        </View>
-      </Modal>
+        <Text style={[styles.sheetText, { color: theme.text }]}>{passage?.content}</Text>
+      </BottomSheet>
     </View>
   );
 }
@@ -509,23 +464,5 @@ const styles = StyleSheet.create({
   indexFuture: { fontSize: 12, fontWeight: '700' },
   indexHint: { fontSize: 12, lineHeight: 16 },
   pressed: { opacity: 0.65 },
-  sheetRoot: { flex: 1, justifyContent: 'flex-end' },
-  // The backdrop is dimmed with its own colour, not one from the theme: it covers the
-  // screen the same way in both themes, and the theme palette has no translucent colour.
-  sheetBackdrop: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(0, 0, 0, 0.45)' },
-  sheet: {
-    maxHeight: '75%',
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopLeftRadius: 16,
-    borderTopRightRadius: 16,
-    padding: 20,
-    paddingBottom: 32,
-    gap: 12,
-  },
-  sheetTitle: { fontSize: 17, fontWeight: '700' },
-  // `flexShrink` is essential for scrolling here, not cosmetic: Yoga's default
-  // `flexShrink` is 0, so content taller than the sheet would spill past its bottom edge
-  // instead of scrolling — exactly the case this sheet was built to handle.
-  sheetScroll: { flexShrink: 1 },
   sheetText: { fontSize: 15, lineHeight: 23 },
 });

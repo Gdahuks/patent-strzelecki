@@ -16,6 +16,7 @@ import {
   drawExam,
   formatRemaining,
   gradeExam,
+  hasRepeats,
   solvingTime,
 } from './exam';
 
@@ -479,6 +480,21 @@ describe('areaProgress', () => {
 
   it('gives an empty tally for an empty history', () => {
     assert.equal(areaProgress([], areaOf).size, 0);
+  });
+});
+
+describe('hasRepeats', () => {
+  const paper = (...ids: string[]) => ids.map((questionId) => ({ questionId }));
+
+  it('is false until a question comes up in a second attempt', () => {
+    assert.equal(hasRepeats([]), false);
+    assert.equal(hasRepeats([paper('a', 'b')]), false);
+    assert.equal(hasRepeats([paper('a', 'b'), paper('c', 'd')]), false);
+    assert.equal(hasRepeats([paper('a', 'b'), paper('c', 'd'), paper('e', 'a')]), true);
+  });
+
+  it('counts attempts, not entries: a question twice in one paper is no repeat', () => {
+    assert.equal(hasRepeats([paper('a', 'a')]), false);
   });
 });
 

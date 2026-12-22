@@ -275,6 +275,24 @@ export function latestVerdicts(
   return verdicts;
 }
 
+/**
+ * Whether any question has come up in more than one past attempt.
+ *
+ * @param attempts answers from past attempts, in any order
+ */
+export function hasRepeats(attempts: readonly (readonly { questionId: string }[])[]): boolean {
+  const seen = new Set<string>();
+
+  for (const attempt of attempts) {
+    const ids = new Set(attempt.map((answer) => answer.questionId));
+    for (const id of ids) {
+      if (seen.has(id)) return true;
+      seen.add(id);
+    }
+  }
+  return false;
+}
+
 /** How one subject area stands: distinct questions asked, and how many are currently right. */
 export interface AreaTally {
   seen: number;
