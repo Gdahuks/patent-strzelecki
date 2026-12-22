@@ -9,7 +9,7 @@ import { EXCERPT_AUDIT, excerptFingerprint, lawExcerpt } from './lawExcerpt';
 import type { ContentBundle } from './types';
 
 /**
- * Every excerpt that can be built from the real bundle has been read by somebody.
+ * Every excerpt that can be built from the real bundle has been checked against its question.
  *
  * The app already stays silent without a current verdict (`approvedExcerpt`), so nothing wrong
  * can reach the screen. What that alone would hide is the opposite: after a content refresh

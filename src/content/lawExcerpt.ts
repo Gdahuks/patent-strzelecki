@@ -367,7 +367,7 @@ export const EXCERPT_AUDIT: ExcerptAudit = audit;
 /**
  * The excerpt to show under a question — only one that has been read against this very
  * question. After a content refresh a changed question or provision loses its excerpt by
- * itself, until somebody reads it again.
+ * itself, until it is checked again.
  */
 export function approvedExcerpt(
   question: { id: string } & Partial<Audited>,
