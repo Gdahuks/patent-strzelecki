@@ -102,9 +102,9 @@ export default function ExamAttemptScreen() {
         : fullBands;
       // Not for the exam from mistakes: bringing questions back is what that one is for. Without
       // the history the paper is still a good one, so a failed read doesn't stop the exam.
-      const since = profile.restsQuestions && !fromWeak
-        ? await questionsSince(profile.id).catch(() => undefined)
-        : undefined;
+      const since = fromWeak
+        ? undefined
+        : await questionsSince(profile.id).catch(() => undefined);
       if (cancelled) return;
 
       const paper = drawExam(bands, profile, Math.random, since);

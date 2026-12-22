@@ -627,12 +627,13 @@ pool. So `categories.package.test.ts` checks the other direction — every basis
 pool must start with something on a frozen list, and an unrecognised source fails the build
 instead of quietly entering the exam.
 
-**Only the police (WPA) exam rests its questions; the licence exam repeats them on purpose.** On
-the flat list of 200 a recently asked question is less likely to come back (`restedOrder` in
-`engine/exam.ts`, a weight and not a ban), because repeats there only hide the rest of the list.
-The licence exam's areas differ in size by design, so its repeats are what a run of real papers
-would look like. Don't "fix" them: the exam tab explains them instead (`RepeatsNote`, shown once a
-question has actually come up twice), and that text says the draw skips nothing.
+**A question asked recently is less likely to be drawn again** (`restedOrder` in
+`engine/exam.ts`; a weight, never a ban). The police list is one flat pool, so its questions rest
+for ten attempts, one pass through the list. The licence exam rests them for five: enough to keep
+the previous paper from coming straight back, short enough that small areas still repeat, because
+that is what a run of real papers would look like. Don't lengthen it to get rid of repeats — the
+exam tab explains them instead (`RepeatsNote`, shown once a question has actually come up twice).
+The exam from mistakes doesn't rest anything.
 
 **The exam screen carries the per-area standing, and that is where the areas belong.** They
 answer "what am I worst at", which is diagnosis, not browsing — a second switch over the

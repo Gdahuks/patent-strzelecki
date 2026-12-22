@@ -216,8 +216,8 @@ export default function EgzaminScreen() {
           // `categories.package.test` holds only the count, so the sentence has to be checked
           // against the list again when the course changes these questions.
           <Muted>
-            Pytania pochodzą z listy {pool.length} pytań, którą Policja opublikowała na ten
-            egzamin. Są tu wszystkie i nie ma żadnych dodatkowych.
+            Te {pool.length} pytań to cała lista, którą Policja opublikowała na ten egzamin. Może
+            trafić się każde z nich, a innych nie powinno być.
           </Muted>
         ) : (
           <Muted>

@@ -860,12 +860,43 @@ describe('resting recently asked questions', () => {
     assert.equal(new Set(exam.map((entry) => entry.question.id)).size, 20);
   });
 
-  it('leaves the licence exam alone', () => {
-    const ids = (since?: Map<string, number>) =>
-      drawExam(full(), PATENT_PROFILE, seeded(11), since).map((entry) => entry.question.id);
-    const plain = ids();
+  it('keeps the previous licence paper away, yet lets small areas repeat', () => {
+    // The app's own area sizes. An even draw repeats something from the previous paper on 29%
+    // of papers, and 2.6 earlier questions on the tenth.
+    const areas = full({ uobia: 268, bezpieczenstwo: 24, regulaminy: 36, budowa: 84, karne: 41 });
+    let back = 0;
+    let onTenth = 0;
+    const runs = 150;
+    for (let seed = 1; seed <= runs; seed += 1) {
+      const random = seeded(seed);
+      const past: { questionId: string }[][] = [];
+      for (let i = 0; i < 10; i += 1) {
+        const since = attemptsSince(past);
+        const paper = drawExam(areas, PATENT_PROFILE, random, since);
+        const ages = paper.flatMap((entry) => since.get(entry.question.id) ?? []);
+        if (ages.includes(1)) back += 1;
+        if (i === 9) onTenth += ages.length;
+        past.unshift(paper.map((entry) => ({ questionId: entry.question.id })));
+      }
+    }
 
-    assert.deepEqual(ids(new Map(plain.map((id) => [id, 1]))), plain);
+    assert.ok(back / (runs * 9) < 0.05, `${back} papers repeated the previous one`);
+    assert.ok(onTenth / runs > 1.4, `${onTenth / runs} repeats on the tenth paper`);
+  });
+
+  it('never changes which areas a licence paper is made of', () => {
+    // Every safety question was just asked: they still get their share of the opening four.
+    const since = new Map(full()[0][1].map((q) => [q.id, 1]));
+    const safety = (known?: Map<string, number>) => {
+      const random = seeded(17);
+      let count = 0;
+      for (let i = 0; i < 1000; i += 1) {
+        count += safetyInCritical(drawExam(full(), PATENT_PROFILE, random, known));
+      }
+      return count / 1000;
+    };
+
+    assert.ok(Math.abs(safety(since) - safety()) < 0.1, `${safety(since)} against ${safety()}`);
   });
 });
 
