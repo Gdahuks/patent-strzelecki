@@ -141,6 +141,13 @@ describe('questions citing a unit', () => {
     assert.equal(questionsCiting(penal, ['arti_263'], [{ law }], [act, penal]), 1);
   });
 
+  it('does not count another act for one that has no prefix', () => {
+    // The Code of Petty Offences ships with an empty `lawPrefix`.
+    const petty = { ...uobia([]), slug: 'kodeks-wykroczen', lawPrefix: '', lawDefault: false };
+    const questions = [{ law: 'UoBiA - Art. 30' }];
+    assert.equal(questionsCiting(petty, ['arti_30'], questions, [act, petty]), 0);
+  });
+
   it('does not take art. 30 for art. 3', () => {
     assert.equal(count('UoBiA art. 30', 'arti_3'), 0);
   });

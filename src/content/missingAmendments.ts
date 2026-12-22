@@ -66,7 +66,8 @@ export function questionsCiting(
     const target = resolveLaw(law, acts);
     if (target?.slug === act.slug) {
       if (target.ref && wanted.has(target.ref.split('/')[0])) return true;
-    } else if (!law.includes(act.lawPrefix)) {
+    } else if (!act.lawPrefix || !law.includes(act.lawPrefix)) {
+      // The prefix is empty for an act no question cites, e.g. the Code of Petty Offences.
       return false;
     }
     return [...law.toLowerCase().matchAll(/(art\.?|§)\s*(\d+[a-z]*)/g)].some(([, mark, number]) =>
