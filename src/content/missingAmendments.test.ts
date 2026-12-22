@@ -87,12 +87,53 @@ describe('the line on an act card', () => {
     assert.match(text, /^Brakuje tu zmian w 6 artykułach, które/);
   });
 
-  it('two amendments of one article with different dates', () => {
-    assert.equal(
-      note([amendment(), amendment({ eli: 'DU/2026/1700', date: '2027-01-15' })])!.text,
-      'Brakuje tu zmian w art. 3. Pierwsza obowiązuje od 23.12.2026. '
-        + 'Żadne pytanie w aplikacji nie powołuje się na ten artykuł.',
+  it('puts each of two changes next to its own date', () => {
+    const later = amendment({ eli: 'DU/2027/5', date: '2027-02-01', changed: ['arti_7'] });
+    for (const list of [[amendment(), later], [later, amendment()]]) {
+      assert.equal(
+        note(list)!.text,
+        'Brakuje tu zmiany w art. 3, która obowiązuje od 23.12.2026, i zmiany w art. 7, '
+          + 'która wejdzie w życie 1.02.2027. '
+          + 'Żadne pytanie w aplikacji nie powołuje się na te artykuły.',
+      );
+    }
+    // The same article changed twice.
+    assert.match(
+      note([amendment(), { ...later, changed: ['arti_3'] }])!.text,
+      /w art\. 3, która obowiązuje.*w art\. 3, która wejdzie.*na ten artykuł\.$/,
     );
+  });
+
+  it('two amendments on one day share the date', () => {
+    const other = amendment({ eli: 'DU/2026/1700', changed: ['arti_7'] });
+    assert.match(
+      note([amendment(), other])!.text,
+      /^Brakuje tu zmian w art\. 3 i 7, które obowiązują od 23\.12\.2026\. Żadne/,
+    );
+  });
+
+  it('counts the amendments when there are three dates', () => {
+    const on = (date: string, unit: string) => amendment({ date, changed: [unit] });
+    const list = [on('2027-03-01', 'arti_9'), amendment(), on('2027-02-01', 'arti_7')];
+
+    assert.equal(
+      note(list)!.text,
+      'Brakuje tu 3 nowelizacji. Najwcześniejsza obowiązuje od 23.12.2026. '
+        + 'Żadne pytanie w aplikacji nie powołuje się na zmienione artykuły.',
+    );
+    const before = note(list, [], DAY_BEFORE)!;
+    assert.match(before.text, /Najwcześniejsza wejdzie w życie 23\.12\.2026\./);
+    assert.match(
+      note(list, ['UoBiA art. 7'])!.text,
+      /Na zmienione artykuły powołuje się 1 pytanie w aplikacji\.$/,
+    );
+  });
+
+  it('counts unread amendments with different dates', () => {
+    assert.deepEqual(note([amendment(), amendment({ date: '2027-02-01', changed: [] })]), {
+      text: 'Brakuje tu 2 nowelizacji. Najwcześniejsza obowiązuje od 23.12.2026.',
+      matters: true,
+    });
   });
 
   it('never claims "no question" when the units are unknown', () => {

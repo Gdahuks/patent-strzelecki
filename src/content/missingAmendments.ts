@@ -76,6 +76,25 @@ export function questionsCiting(
   }).length;
 }
 
+/** „zmiany w art. 3" or „zmian w 6 artykułach", in the genitive that „Brakuje tu" takes. */
+function changesIn(units: string[], single: boolean): string {
+  const paragraphs = units.every((ref) => ref.startsWith('para_'));
+  if (units.length > LISTED_UNITS) {
+    return `zmian w ${units.length} ${paragraphs ? 'paragrafach' : 'artykułach'}`;
+  }
+  const numbers = enumerate(units.map((ref) => unitNumber(ref) ?? ref));
+  return `${single ? 'zmiany' : 'zmian'} w ${paragraphs ? '§' : 'art.'} ${numbers}`;
+}
+
+/** „, która obowiązuje od 23.12.2026" */
+function since(date: string, today: string, single: boolean): string {
+  const inForce = date <= today;
+  const verb = single
+    ? inForce ? 'która obowiązuje od' : 'która wejdzie w życie'
+    : inForce ? 'które obowiązują od' : 'które wejdą w życie';
+  return `, ${verb} ${formatDay(date)}`;
+}
+
 /** The line for an act's card, or null when the text covers everything. */
 export function missingNote(
   act: Act,
@@ -91,48 +110,45 @@ export function missingNote(
   const read = missing.every(
     (it) => it.changed?.length && it.changed.every((ref) => UNIT.test(ref)),
   );
-  const units = read ? inOrder(missing.flatMap((it) => it.changed ?? [])) : [];
-  const paragraphs = units.length > 0 && units.every((ref) => ref.startsWith('para_'));
+  const days = missing.every((it) => it.date) ? inOrder(missing.map((it) => it.date)) : [];
+  const count = missing.length === 1 ? 'nowelizacji' : `${missing.length} nowelizacji`;
+  // Three dates in one sentence are too many to follow; the act's text has them all.
+  const summary = days.length > (read ? 2 : 1);
 
-  const days = inOrder(missing.map((it) => it.date).filter(Boolean));
-  const dated = missing.every((it) => it.date);
-  const inForce = days.length > 0 && days[0] <= today;
-  const oneUnit = units.length === 1;
-  const oneChange = missing.length === 1 && (oneUnit || !read);
-
-  let what: string;
-  if (!read) {
-    what = missing.length === 1 ? 'nowelizacji' : `${missing.length} nowelizacji`;
-  } else if (units.length > LISTED_UNITS) {
-    what = `zmian w ${units.length} ${paragraphs ? 'paragrafach' : 'artykułach'}`;
+  let sentence: string;
+  if (summary) {
+    const verb = days[0] <= today ? 'obowiązuje od' : 'wejdzie w życie';
+    sentence = `Brakuje tu ${count}. Najwcześniejsza ${verb} ${formatDay(days[0])}.`;
+  } else if (!read) {
+    const when = days.length > 0 ? since(days[0], today, missing.length === 1) : '';
+    sentence = `Brakuje tu ${count}${when}.`;
   } else {
-    const numbers = enumerate(units.map((ref) => unitNumber(ref) ?? ref));
-    what = `${oneChange ? 'zmiany' : 'zmian'} w ${paragraphs ? '§' : 'art.'} ${numbers}`;
-  }
-
-  let sentence = `Brakuje tu ${what}.`;
-  if (dated && days.length === 1) {
-    const when = oneChange
-      ? inForce ? 'która obowiązuje od' : 'która wejdzie w życie'
-      : inForce ? 'które obowiązują od' : 'które wejdą w życie';
-    sentence = `Brakuje tu ${what}, ${when} ${formatDay(days[0])}.`;
-  } else if (dated) {
-    // The first one, not the last: from that day on the text shown is out of date.
-    sentence += ` Pierwsza ${inForce ? 'obowiązuje od' : 'wejdzie w życie'} ${formatDay(days[0])}.`;
+    // Every change next to its own date. "Zmian w art. 3 i 7. Pierwsza obowiązuje od…" read as
+    // if art. 3 were the first one, and hid that these are two separate changes.
+    const groups = (days.length > 0 ? days : [null]).map((day) => {
+      const group = missing.filter((it) => day === null || it.date === day);
+      const units = inOrder(group.flatMap((it) => it.changed ?? []));
+      const single = group.length === 1 && units.length === 1;
+      return changesIn(units, single) + (day ? since(day, today, single) : '');
+    });
+    sentence = `Brakuje tu ${groups.join(', i ')}.`;
   }
   if (!read) return { text: sentence, matters: true };
 
-  const count = questionsCiting(act, units, questions, acts);
-  const unitWord = paragraphs
-    ? oneUnit ? 'ten paragraf' : 'te paragrafy'
-    : oneUnit ? 'ten artykuł' : 'te artykuły';
-  const cited =
-    count === 0
-      ? `Żadne pytanie w aplikacji nie powołuje się na ${unitWord}.`
-      : `Na ${unitWord} ${plural(count, 'powołuje się', 'powołują się', 'powołuje się')} ${count} `
-        + `${plural(count, 'pytanie', 'pytania', 'pytań')} w aplikacji.`;
+  const units = inOrder(missing.flatMap((it) => it.changed ?? []));
+  const noun = units.every((ref) => ref.startsWith('para_')) ? 'paragraf' : 'artykuł';
+  const plurals = noun === 'paragraf' ? 'paragrafy' : 'artykuły';
+  const which = summary
+    ? units.length === 1 ? `zmieniony ${noun}` : `zmienione ${plurals}`
+    : units.length === 1 ? `ten ${noun}` : `te ${plurals}`;
+  const cited = questionsCiting(act, units, questions, acts);
+  const verdict =
+    cited === 0
+      ? `Żadne pytanie w aplikacji nie powołuje się na ${which}.`
+      : `Na ${which} ${plural(cited, 'powołuje się', 'powołują się', 'powołuje się')} ${cited} `
+        + `${plural(cited, 'pytanie', 'pytania', 'pytań')} w aplikacji.`;
 
-  return { text: `${sentence} ${cited}`, matters: count > 0 };
+  return { text: `${sentence} ${verdict}`, matters: cited > 0 };
 }
 
 /** „Dz.U. 2026 poz. 1646" */
