@@ -95,13 +95,13 @@ function spoken(lines: ExcerptLine[]): string {
 const INDENT = 14;
 
 const styles = StyleSheet.create({
-  // The link above keeps a 50-dp target by overhanging 22 dp below its text (`LawLink`,
-  // `roomy`). The list's own gap is 12, so 10 more leaves the two side by side.
+  // In practice the link above keeps a 50-dp target by overhanging 22 dp below its text
+  // (`LawLink`, `roomy`). The list's own gap is 12, so 10 more leaves the two side by side. The
+  // question screen has the plain link and takes the same spacing only to look the same.
   wrapper: { marginTop: 10 },
-  // In a card the gap is 6. The link above reaches 6 dp down, the lesson link below 12 up — and
-  // a `Pressable` later in the tree wins where two overlap, so without the 6 at the bottom the
-  // lower edge of the unfold button opened the lesson.
-  wrapperCompact: { marginTop: 2, marginBottom: 6 },
+  // In a card the gap is 6 and the link above reaches 6 dp down; 2 more keep it off the text.
+  // The room below belongs to the lesson link (`AttemptAnswerCard`).
+  wrapperCompact: { marginTop: 2 },
   block: { borderLeftWidth: 3, paddingLeft: 12, paddingVertical: 2, gap: 4 },
   line: { flexDirection: 'row', gap: 6 },
   text: { fontSize: 15, lineHeight: 22 },

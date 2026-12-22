@@ -71,12 +71,14 @@ export function AttemptAnswerCard({ answer }: { answer: AttemptAnswer }) {
         <Pressable
           onPress={() => router.push(`/learn/${lesson.slug}`)}
           // The attempt card itself isn't tappable, so there's free space below the link
-          // (4 px of margin plus 16 px of card padding), and the target can be stretched to
-          // 44 px without taking anything away from a neighbour. Above, `LawExcerpt` leaves
-          // exactly these 12 dp under its unfold button.
+          // (16 px of card padding), and the target can be stretched past 44 px. Above, the
+          // margin and the card's gap make the 12 dp it reaches up: a `Pressable` later in the
+          // tree wins where two overlap, so with less room the lower edge of the legal basis,
+          // or of the unfold button in `LawExcerpt`, opened the lesson.
           hitSlop={{ top: 12, bottom: 12, left: 4, right: 4 }}
           accessibilityRole="link"
           accessibilityLabel={`Powtórz lekcję: ${lesson.title}`}
+          style={styles.lesson}
         >
           <Text style={{ color: theme.accent, fontSize: 14, marginTop: 4 }}>
             Powtórz lekcję: {lesson.title} →
@@ -90,4 +92,5 @@ export function AttemptAnswerCard({ answer }: { answer: AttemptAnswer }) {
 const styles = StyleSheet.create({
   badge: { fontSize: 12, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6 },
   question: { fontSize: 16, fontWeight: '600', lineHeight: 22 },
+  lesson: { marginTop: 6 },
 });
