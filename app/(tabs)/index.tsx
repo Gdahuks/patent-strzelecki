@@ -1,17 +1,18 @@
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, StyleSheet, Text, View } from 'react-native';
 
 import { Card, Muted, Title } from '../../src/components/ui';
 import {
   allActs,
-  driftCount,
   externalActs,
   isReadable,
   needsSourceList,
   sourceLabels,
   sourceUrl,
 } from '../../src/content/acts';
+import { missingNote } from '../../src/content/missingAmendments';
+import { dayKey } from '../../src/content/versions';
 import { openInAppBrowser } from '../../src/content/openSource';
 import { content } from '../../src/content/store';
 import type { Lesson } from '../../src/content/types';
@@ -31,6 +32,20 @@ export default function NaukaScreen() {
   const theme = useTheme();
   const router = useRouter();
   const [reading, setReading] = useState<Map<string, Reading>>(new Map());
+
+  // By day, because the tab stays mounted for as long as the app lives: a note that says
+  // "wejdzie w życie" has to change its mind once the day comes. Returning to the tab
+  // re-renders it (`refresh`).
+  const today = dayKey(new Date());
+  const missing = useMemo(
+    () =>
+      new Map(
+        allActs()
+          .filter(isReadable)
+          .map((act) => [act.slug, missingNote(act, content.questions, allActs(), today)]),
+      ),
+    [today],
+  );
 
   const refresh = useCallback(() => {
     void loadAllReading().then(setReading);
@@ -141,21 +156,22 @@ export default function NaukaScreen() {
                   {' · stan na '}
                   {formatDay(act.changed)}
                 </Text>
-                {/* An amendment passed after the consolidated text's date never made it in.
-                    The date alone doesn't say that — without this line a learner would see
-                    "stan na 07.12.2023" with no sign that eight changes are missing from
-                    this text.
+                {/* What the text doesn't cover, and whether any question depends on it — the
+                    date alone doesn't say that. Quiet when nothing the learner is asked
+                    about has changed (`missingAmendments.ts`).
 
-                    "nowelizacji" is left undeclined on purpose: after a negated verb the
-                    object takes the genitive case, and that form is the same for 1, 2 and 8.
-
-                    When there's no drift, this same spot shows the list of amendments that
+                    When nothing is missing, this same spot shows the list of amendments that
                     were absorbed instead. Silence isn't a substitute for the warning here:
                     "stan na" (as of) with no word on what that state rests on reads
                     identically whether the text is complete or nobody ever checked. */}
-                {driftCount(act) > 0 ? (
-                  <Text style={[styles.actMeta, { color: theme.critical }]}>
-                    nie obejmuje {driftCount(act)} nowelizacji po tej dacie
+                {missing.get(act.slug) ? (
+                  <Text
+                    style={[
+                      styles.actMeta,
+                      { color: missing.get(act.slug)?.matters ? theme.critical : theme.muted },
+                    ]}
+                  >
+                    {missing.get(act.slug)?.text}
                   </Text>
                 ) : sourceLabels(act).length > 0 ? (
                   <Text style={[styles.actMeta, { color: theme.muted }]}>

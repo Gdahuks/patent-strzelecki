@@ -3,7 +3,6 @@ import { describe, it } from 'vitest';
 
 import {
   type Act,
-  driftCount,
   externalActs,
   isReadable,
   needsSourceList,
@@ -189,7 +188,7 @@ describe('resolveLaw', () => {
   });
 });
 
-describe('absorbed entries and drift', () => {
+describe('absorbed entries', () => {
   it('a list of entries instead of a warning when there is no drift', () => {
     const akt = act({
       slug: 'kodeks-karny',
@@ -198,21 +197,7 @@ describe('absorbed entries and drift', () => {
       amendments: [],
     });
 
-    assert.equal(driftCount(akt), 0);
     assert.deepEqual(sourceLabels(akt), ['Dz.U. 2025 poz. 383', 'Dz.U. 2026 poz. 988']);
-  });
-
-  it('drift is the amendments the shown text has not absorbed', () => {
-    // For an act with text, `amendments` means „what this wording doesn't have", not
-    // „the full set of amendments" — that's what the red line in the act list rests on.
-    const akt = act({
-      slug: 'uobia',
-      lawPrefix: 'UoBiA',
-      sources: ['DU/2024/485'],
-      amendments: [{ eli: 'DU/2026/187', url: '', date: '2028-05-19' }],
-    });
-
-    assert.equal(driftCount(akt), 1);
   });
 
   it("a bundle with no entry list doesn't crash the screen", () => {
@@ -221,7 +206,6 @@ describe('absorbed entries and drift', () => {
     const skan = act({ slug: 'przewozenie', lawPrefix: 'Przewożenie', html: '' });
 
     assert.deepEqual(sourceLabels(skan), []);
-    assert.equal(driftCount(skan), 0);
   });
 
   it('does not invent entries in an unknown notation', () => {

@@ -90,6 +90,9 @@ export function findHelpersScript(): string {
           if (name === 'SCRIPT' || name === 'STYLE' || name === 'MARK') {
             return NodeFilter.FILTER_REJECT;
           }
+          // The app's own note about a missing amendment isn't the act's text: the global
+          // search doesn't count it, and a hit there would come before the provision.
+          if (parent.className === 'nowela') return NodeFilter.FILTER_REJECT;
           parent = parent.parentElement;
         }
         return NodeFilter.FILTER_ACCEPT;

@@ -24,9 +24,10 @@ import {
   parseFutureMessage,
 } from '../../src/content/futureScript';
 import { glossaryScript } from '../../src/content/glossaryScript';
+import { parseMissingMessage, withMissingNotes } from '../../src/content/missingAmendments';
 import { openInAppBrowser } from '../../src/content/openSource';
 import { findHelpersScript } from '../../src/content/findInPage';
-import { applyVersions, dateLabel, unitLabel } from '../../src/content/versions';
+import { applyVersions, dateLabel, dayKey, unitLabel } from '../../src/content/versions';
 import { SCROLL_PROPS } from '../../src/content/webviewProps';
 import { jumpScript } from '../../src/content/jumpScript';
 import {
@@ -172,8 +173,17 @@ export default function ActScreen() {
      group that sits this exact exam; the typeface is visible regardless of colour
      perception. The same rule as the verdict in the ABC quiz. */
   .przyszle-tresc { color: ${theme.muted}; font-style: italic; }
+  /* A unit changed by an amendment this text doesn't cover yet (missingAmendments.ts). */
+  .nowela {
+    margin: 0.4em 0 0.8em;
+    padding: 0.1em 0 0.1em 0.75em;
+    border-left: 3px solid ${theme.critical};
+    color: ${theme.muted};
+    font-size: 0.88em;
+  }
+  .nowela-link { color: ${theme.accent}; font-weight: 600; padding: 0.3em 0; }
   body { padding-bottom: ${bottomInset}px; }
-</style></head><body>${wordings.html}</body></html>`;
+</style></head><body>${withMissingNotes(wordings.html, act, dayKey(new Date()))}</body></html>`;
   }, [act, wordings, theme, contentSize, bottomInset]);
 
   const { accept: acceptFind, query: findQuery, rerun: rerunFind } = find;
@@ -181,6 +191,12 @@ export default function ActScreen() {
   const onMessage = useCallback(
     (event: WebViewMessageEvent) => {
       if (acceptFind(event.nativeEvent.data)) return;
+
+      const amendment = act && parseMissingMessage(event.nativeEvent.data, act);
+      if (amendment) {
+        openInAppBrowser(amendment, theme);
+        return;
+      }
 
       const future = parseFutureMessage(event.nativeEvent.data);
       if (future) {
@@ -198,7 +214,7 @@ export default function ActScreen() {
       const position = reading === null ? null : readerPosition(reading);
       if (position !== null) void saveActPosition(slug, position);
     },
-    [slug, acceptFind],
+    [act, slug, theme, acceptFind],
   );
 
   // A phrase from search results wins over a unit jump: the highlight scrolls to the first

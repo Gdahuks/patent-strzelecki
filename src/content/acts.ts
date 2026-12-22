@@ -69,7 +69,7 @@ export interface Act {
    * documents to open in the browser. The field's two meanings are deliberate — `isReadable`
    * tells them apart.
    */
-  amendments: { eli: string; url: string; date: string }[];
+  amendments: Amendment[];
   /**
    * Documents to open in the browser for an item that isn't an act from the Sejm registry,
    * so there's no base-act-plus-amendments list to build. Today this is only the ISSF
@@ -82,6 +82,28 @@ export interface Act {
   index: ActIndexEntry[];
 }
 
+export interface Amendment {
+  eli: string;
+  url: string;
+  /** The day it comes into force. */
+  date: string;
+  /**
+   * The day it was published in the Dziennik Ustaw, when the registry knows it. This and
+   * `changed` are filled in only for an act with text, and a bundle older than the code may
+   * lack both.
+   */
+  announced?: string;
+  /**
+   * Articles (paragraphs in a regulation) it certainly changes, adds or repeals, e.g.
+   * `arti_3`. Empty or missing means the scraper couldn't tell — not "none".
+   *
+   * The bundle also carries `units`, a deliberately over-inclusive list for the scraper's own
+   * build check. It holds articles the amendment merely mentions and paragraphs inside
+   * articles, so nothing shown to the reader may be built from it.
+   */
+  changed?: string[];
+}
+
 /** An entry in the document list: a name and an address. */
 export interface ActDocument {
   /**
@@ -90,17 +112,6 @@ export interface ActDocument {
    */
   label: string;
   url: string;
-}
-
-/**
- * How many amendments didn't make it into the text being shown.
- *
- * A separate function rather than `act.amendments.length` inline in the screen: the bundle
- * on the phone can be older than the code, and a missing field would crash the whole table
- * of contents.
- */
-export function driftCount(act: Act): number {
-  return act.amendments?.length ?? 0;
 }
 
 /** Absorbed entries, in the notation the Dziennik Ustaw itself uses. */
