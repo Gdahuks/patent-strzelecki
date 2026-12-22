@@ -112,7 +112,8 @@ export function missingNote(
   );
   const days = missing.every((it) => it.date) ? inOrder(missing.map((it) => it.date)) : [];
   const count = missing.length === 1 ? 'nowelizacji' : `${missing.length} nowelizacji`;
-  // Three dates in one sentence are too many to follow; the act's text has them all.
+  // Three dates in one sentence are too many to follow. The act's text has them, except for
+  // articles an amendment adds: those have no heading there to carry a note.
   const summary = days.length > (read ? 2 : 1);
 
   let sentence: string;
